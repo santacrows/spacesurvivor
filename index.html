@@ -1841,9 +1841,13 @@ function draw() {
       ctx.fillStyle = '#ffffff';
       poly(ob.x, ob.y, 40, 5, t * 2);
     } else {
-      ctx.fillStyle = keysHeld > 0 ? '#ffffff' : C['--obstacle'];
-      poly(ob.x, ob.y, 40, 5, -Math.PI / 2);
-      ctx.strokeStyle = C['--fg'];
+      if (keysHeld > 0) {
+        ctx.fillStyle = '#ffffff';
+        poly(ob.x, ob.y, 40, 5, -Math.PI / 2);
+      } else {
+        polyPath(ob.x, ob.y, 40, 5, -Math.PI / 2);
+      }
+      ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
