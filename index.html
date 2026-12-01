@@ -731,9 +731,9 @@ function chunkAt(i, j) {
     }
   }
 
-  // Randomly place an obelisk in distant chunks (Ensuring no overlap with obstacles)
-  if ((i !== 0 || j !== 0) && r() < 0.035 && Math.hypot(i * CHUNK, j * CHUNK) > 350) {
-    const obRadius = 35;
+  // Randomly place an obelisk in distant chunks (Ensuring no overlap with obstacles & disabled in overtime)
+  if (!finalDead && (i !== 0 || j !== 0) && r() < 0.035 && Math.hypot(i * CHUNK, j * CHUNK) > 350) {
+    const obRadius = 70;
     const overlapsObstacle = (ox, oy) => {
       for (const b of c) {
         if (b.type === 'circle') {
@@ -822,7 +822,7 @@ function hurt(e, d) {
   if (e.maxHp) e.r = Math.max(3, e.baseR * Math.sqrt(Math.max(0, e.hp) / e.maxHp));
   if (e.hp <= 0) {
     e.dead = true; kills++; respawnTimer = CFG.spawn.respawnCd; if (e.type.final) onFinalBoss(e);
-    if (e.type.boss && !e.type.final) {
+    if (e.type.boss && !e.type.final && !finalDead) {
       keyDrops.push({ x: e.x, y: e.y, m: 0 });
       burst(e.x, e.y, '--gem', 12);
     }
@@ -837,6 +837,14 @@ function onFinalBoss(e) {
   finalDead = true; split = t; otStart = t; pl.xp = 0;
   if (!bestSplit || t < bestSplit) { bestSplit = t; try { localStorage.setItem('ss-split', t); } catch (e) {} }
   banner = { text: 'FINAL BOSS DEFEATED  ' + fmt(t), t: 6 };
+
+  // Explode and clear all obelisks & key drops upon entering overtime
+  for (const ob of obelisks) {
+    burst(ob.x, ob.y, '--flash', 30);
+    blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: 150, dmg: 0, shape: 'star8' });
+  }
+  obelisks = [];
+  keyDrops = [];
 
   if (e) {
     const bx = e.x, by = e.y;
@@ -1302,7 +1310,7 @@ function update(dt) {
     if (ob.completed) continue;
     const d = Math.hypot(pl.x - ob.x, pl.y - ob.y);
     if (!ob.active) {
-      if (keysHeld > 0 && d < 35 + pr) {
+      if (keysHeld > 0 && d < 55 + pr) {
         keysHeld--;
         ob.active = true;
         ob.charge = 0;
@@ -1363,12 +1371,8 @@ const MULTI = {
   spine: { parts: [-0.84, -0.28, 0.28, 0.84].map(cx => rect(cx - 0.16, -0.65, cx + 0.16, 0.65)).concat([rect(-0.84, -0.16, 0.84, 0.16)]) },
   cog: { parts: [orient(Array.from({ length: 10 }, (_, i) => [[-11, 0.72], [-6, 1], [6, 1], [11, 0.72]].map(([d, rr]) => { const a = (i * 36 + d) * Math.PI / 180; return [rr * Math.cos(a), rr * Math.sin(a)]; })).flat())], holes: [[0, 0, 0.3]] },
   starfighter: { parts: [polar(a => 0.5 + 0.7 * Math.pow(Math.max(0, Math.cos(a)), 3) + 0.55 * Math.exp(-(((Math.abs(wrapA(a)) - 2.3) / 0.32) ** 2)), 90)] },
-  jet: { parts: [
-    orient([[1.25, 0], [0.95, -0.12], [-0.9, -0.12], [-0.9, 0.12], [0.95, 0.12]]),
-    orient([[0.4, -0.1], [-0.25, -0.95], [-0.6, -0.95], [-0.2, -0.1]]),
-    orient([[0.4, 0.1], [-0.25, 0.95], [-0.6, 0.95], [-0.2, 0.1]])
-  ] },
-  tablet: { parts: [orient([[-0.45, -0.95], [0.45, -0.95], [0.65, -0.75], [0.65, 0.75], [0.45, 0.95], [-0.45, 0.95], [-0.65, 0.75], [-0.65, -0.75]])] },
+  jet: { parts: [orient([[1.1, 0], [-0.4, 1.25], [-0.65, 1.15], [-0.45, 0.6], [-0.75, 0.3], [-0.55, 0], [-0.75, -0.3], [-0.45, -0.6], [-0.65, -1.15], [-0.4, -1.25]])] },
+  tablet: { parts: [orient([[-0.95, -0.45], [-0.95, 0.45], [-0.75, 0.65], [0.75, 0.65], [0.95, 0.45], [0.95, -0.45], [0.75, -0.65], [-0.75, -0.65]])] },
   rocket: { parts: [
     rect(-0.7, -0.3, 0.6, 0.3),
     orient([[0.6, -0.3], [1.2, 0], [0.6, 0.3]]),
@@ -1699,7 +1703,7 @@ function polyPath(x, y, r, n, rot, c = ctx) {
   } else if (n === 'spiral') {
     const cos = Math.cos(rot), sin = Math.sin(rot);
     for (let i = 0; i <= 36; i++) {
-      const a = (i / 36) * Math.PI * 3, sr = r * (i / 36), px = sr * Math.cos(a), py = sr * Math.sin(a);
+      const a = (i / 36) * Math.PI * 3, sr = r * 1.25 * (i / 36), px = sr * Math.cos(a), py = sr * Math.sin(a);
       const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
       i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
     }
@@ -1802,8 +1806,8 @@ function draw() {
 
   // Draw Key Drops
   for (const k of keyDrops) {
-    ctx.fillStyle = '#f59e0b';
-    poly(k.x, k.y, 8, 'star4', t * 3);
+    ctx.fillStyle = '#ffffff';
+    poly(k.x, k.y, 10, 'star', t * 3);
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
     ctx.stroke();
@@ -1814,12 +1818,12 @@ function draw() {
     ctx.save();
     if (ob.completed) {
       ctx.fillStyle = C['--player'];
-      poly(ob.x, ob.y, 20, 'house', -Math.PI / 2);
+      poly(ob.x, ob.y, 40, 5, -Math.PI / 2);
       ctx.fillStyle = '#ffffff';
-      poly(ob.x, ob.y, 8, 'star', t);
+      poly(ob.x, ob.y, 16, 'star', t);
     } else if (ob.active) {
       const inside = Math.hypot(pl.x - ob.x, pl.y - ob.y) <= ob.ringR;
-      ctx.strokeStyle = finalDead ? getRainbow(0) : C['--boss-dulled'];
+      ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 4;
       ctx.setLineDash(inside ? [] : [10, 8]);
       ctx.beginPath();
@@ -1827,18 +1831,18 @@ function draw() {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Charge Gauge Ring (Uses Player Hue)
+      // Charge Gauge Ring (Uses Player Color)
       ctx.strokeStyle = C['--player'];
       ctx.lineWidth = 8;
       ctx.beginPath();
       ctx.arc(ob.x, ob.y, ob.ringR, -Math.PI / 2, -Math.PI / 2 + (ob.charge / ob.maxCharge) * TAU);
       ctx.stroke();
 
-      ctx.fillStyle = inside ? C['--boss'] : C['--boss-dulled'];
-      poly(ob.x, ob.y, 22, 'gem', t * 2);
+      ctx.fillStyle = '#ffffff';
+      poly(ob.x, ob.y, 40, 5, t * 2);
     } else {
-      ctx.fillStyle = keysHeld > 0 ? C['--boss-dulled'] : C['--obstacle'];
-      poly(ob.x, ob.y, 20, 'gem', -Math.PI / 2);
+      ctx.fillStyle = keysHeld > 0 ? '#ffffff' : C['--obstacle'];
+      poly(ob.x, ob.y, 40, 5, -Math.PI / 2);
       ctx.strokeStyle = C['--fg'];
       ctx.lineWidth = 2;
       ctx.stroke();
@@ -1847,11 +1851,15 @@ function draw() {
   }
 
   for (const e of enemies) {
-    if (finalDead) {
+    if (e.ally) {
+      if (finalDead) {
+        ctx.fillStyle = getRainbow(e.x + e.y);
+      } else {
+        const warningFlash = e.charmTimer < 2 && Math.floor(t * 12) % 2 === 0;
+        ctx.fillStyle = warningFlash ? C['--flash'] : C['--player'];
+      }
+    } else if (finalDead) {
       ctx.fillStyle = '#ffffff';
-    } else if (e.ally) {
-      const warningFlash = e.charmTimer < 2 && Math.floor(t * 12) % 2 === 0;
-      ctx.fillStyle = warningFlash ? C['--flash'] : C['--player'];
     } else {
       ctx.fillStyle = e.flash > 0 ? C['--flash'] : C[e.type.col];
     }
@@ -2006,7 +2014,7 @@ function draw() {
       ctx.stroke();
       
       ctx.fillStyle = '#ffffff';
-      polyPath(edgeX, edgeY, 10 * pulse, 'star', t * 2);
+      polyPath(edgeX, edgeY, 10 * pulse, finalBossObj.type.sides, t * 2);
       ctx.fill();
       ctx.restore();
     }
