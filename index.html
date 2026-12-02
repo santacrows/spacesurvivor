@@ -635,7 +635,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = 0.09 * P.cd;
       const a = pl.face + rnd(-0.25, 0.25);
-      shoot(a, 300, 14 + w.lv * 2, wm('flamethrower', w.lv) * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'ghost', alpha: 0.7, spin: 5 });
+      shoot(a, 300, 14 + w.lv * 2, wm('flamethrower', w.lv) * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'flower', alpha: 0.7, spin: 5 });
     } }
 };
 
