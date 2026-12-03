@@ -470,7 +470,7 @@ const WEAPONS = {
       const n = 1 + ((w.lv - 1) >> 1), a0 = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * .18;
-        shoot(a, 480, 7, wm('bolt', w.lv) * (7 + 2 * w.lv), 1 + (w.lv >= 4), 1.2, '--player', { sides: 'bolt', rot: a });
+        shoot(a, 480, 7, wm('bolt', w.lv) * (7 + 2 * w.lv), 1 + (w.lv >= 4), 1.2, '--player', { sides: 'obelisk', rot: a });
       }
     } },
   seekers: { name: 'Seekers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v3m0 12v3m-9-9h3m12 0h3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>', desc: 'Homing explosive missiles.',
@@ -478,7 +478,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.5, 1.7 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >> 1);
-      for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers', w.lv) * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'capsule', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', orientToVel: true });
+      for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers', w.lv) * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'fish', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', orientToVel: true });
     } },
   laser: { name: 'Laser', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20"/><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3"/></svg>', desc: 'Instant piercing beam.',
     tick(w, dt) {
