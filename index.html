@@ -7,7 +7,7 @@
 <style>
 /* Base Theme Tokens - Dark Mode Only */
 :root {
-  --bg: #040406;
+  --bg: #141622;
   --obstacle: #3a3a3e;
   --fg: #e8e8e8;
   --card: #1c1c1c;
@@ -188,14 +188,14 @@ const otMin = () => otStart === null ? 0 : (t - otStart) / 60;
 
 // Enemy difficulty is decoupled from player level and scales based purely on survival time t
 const eDmg = (d, scaleRatio = 1) => d * (1 + (t / 120) * 0.2) * (1 + CFG.ot.dmg * otMin()) * Math.max(0.4, scaleRatio);
-
-/* 51 UNIQUE SHAPES POOL */
+/* UPDATED SHAPES POOL */
 const ALL_SHAPES = [
   0, 3, 4, 5, 6, 7, 8, 'star', 'cross', 'trapezoid', 'house', 'arrow', 'ghost',
   'diamond', 'crescent', 'heart', 'shield', 'drop', 'hourglass', 'clover', 'gear', 'capsule',
   'infinity', 'spade', 'club', 'flower', 'star4', 'star6', 'astroid', 'ring',
-  'star8', 'decagon', 'kite', 'half_moon', 'skull', 'crown', 'gem', 'starfighter', 'jet', 'spiral',
-  'snowman', 'urchin', 'tablet', 'candy', 'cog', 'rocket', 'fish', 'bar', 'egg', 'spine', 'blade'
+  'star8', 'decagon', 'kite', 'half_moon', 'skull', 'crown', 'gem', 'starfighter', 'stairs', 'spiral',
+  'snowman', 'urchin', 'tablet', 'candy', 'cog', 'rocket', 'fish', 'bar', 'egg', 'spine', 'blade',
+  'quartz', 'pointer', 'fan', 'chevron', 'obelisk', 'lattice', 'flask', 'magnet', 'arch', 'leaf', 'zigzag', 'bolt'
 ];
 
 /* ============ ENEMIES ============ */
@@ -214,12 +214,12 @@ const ENEMIES = {
   flanker: { sides: 4, r: 9,  hp: 10,  spd: 105, dmg: 8,  xp: 3,  col: '--e2', from: 330, w: 2, spin: 0, move: 'flank' },
   stalker: { sides: 3, r: 12, hp: 40,  spd: 150, dmg: 12, xp: 5,  col: '--e5', from: 600, w: 1, spin: 0, move: 'flank' },
   ram:     { sides: 6, r: 22, hp: 160, spd: 70,  dmg: 22, xp: 10, col: '--e5', from: 660, w: .5, spin: 1, move: 'dash' },
-  boss:    { sides: 'star', r: 44, hp: 500, spd: 45,  dmg: 25, xp: 40, col: '--b1', from: 1e9, w: 0,  spin: .4, boss: 1 },
-  bossB:   { sides: 'star', r: 38, hp: 400, spd: 60,  dmg: 22, xp: 40, col: '--b2', from: 1e9, w: 0,  spin: .4, boss: 1, move: 'dash' },
-  bossC:   { sides: 'star', r: 40, hp: 450, spd: 40,  dmg: 20, xp: 40, col: '--b3', from: 1e9, w: 0,  spin: .4, boss: 1, move: 'range' },
-  finalboss:  { sides: 'star', r: 70, hp: 1500, spd: 50, dmg: 35, xp: 100, col: '--boss', from: 1e9, w: 0, spin: .3, boss: 1, final: 1, move: 'volley' },
-  finalbossB: { sides: 'star8', r: 65, hp: 1800, spd: 65, dmg: 30, xp: 100, col: '--boss', from: 1e9, w: 0, spin: .6, boss: 1, final: 1, move: 'finalSpiral' },
-  finalbossC: { sides: 'astroid', r: 75, hp: 2000, spd: 40, dmg: 40, xp: 100, col: '--boss', from: 1e9, w: 0, spin: -.2, boss: 1, final: 1, move: 'finalNova' }
+  boss:    { sides: 'star', r: 44, hp: 1200, spd: 45,  dmg: 25, xp: 40, col: '--b1', from: 1e9, w: 0,  spin: .4, boss: 1 },
+  bossB:   { sides: 'star', r: 38, hp: 1000, spd: 60,  dmg: 22, xp: 40, col: '--b2', from: 1e9, w: 0,  spin: .4, boss: 1, move: 'dash' },
+  bossC:   { sides: 'star', r: 40, hp: 1100, spd: 40,  dmg: 20, xp: 40, col: '--b3', from: 1e9, w: 0,  spin: .4, boss: 1, move: 'range' },
+  finalboss:  { sides: 'star', r: 70, hp: 3500, spd: 50, dmg: 35, xp: 100, col: '--boss', from: 1e9, w: 0, spin: .3, boss: 1, final: 1, move: 'volley' },
+  finalbossB: { sides: 'star8', r: 65, hp: 4000, spd: 65, dmg: 30, xp: 100, col: '--boss', from: 1e9, w: 0, spin: .6, boss: 1, final: 1, move: 'finalSpiral' },
+  finalbossC: { sides: 'astroid', r: 75, hp: 4500, spd: 40, dmg: 40, xp: 100, col: '--boss', from: 1e9, w: 0, spin: -.2, boss: 1, final: 1, move: 'finalNova' }
 };
 const BOSSES = [['boss', 0], ['bossB', 360], ['bossC', 540]];
 const bossPick = () => { const pool = BOSSES.filter(b => t >= b[1]); return pool[bossN++ % pool.length][0]; };
@@ -340,7 +340,7 @@ const WEAPONS = {
         if (Math.hypot(e.x - pl.x, e.y - pl.y) < w.r + e.r) hurt(e, wm('aura', w.lv) * (7 + 3.2 * w.lv));
       });
     } },
-  scythe: { name: 'Soul Scythe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 22L16 4"/><path d="M16 4a8 8 0 0 1-12 8"/></svg>', desc: 'Sweeps a massive wide blade.',
+  scythe: { name: 'Scythe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 22L16 4"/><path d="M16 4a8 8 0 0 1-12 8"/></svg>', desc: 'Sweeps a massive wide blade.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.0, 2.5 - .2 * w.lv) * P.cd;
@@ -416,7 +416,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.9, 2.2 - .2 * w.lv) * P.cd;
       const n = 5 + w.lv; w.rot = (w.rot || 0) + .3;
-      for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 5, wm('shards', w.lv) * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'astroid', rot: w.rot + i * TAU / n });
+      for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 9, wm('shards', w.lv) * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'diamond', rot: w.rot + i * TAU / n, shatter: true, shardDmg: wm('shards', w.lv) * (4 + 1.2 * w.lv) });
     } },
   needles: { name: 'Needle Storm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>', desc: 'Rapid 8-way needle streams.',
     tick(w, dt) {
@@ -462,7 +462,7 @@ const WEAPONS = {
         blasts.push({ x: e ? e.x : pl.x + rnd(-120, 120), y: e ? e.y : pl.y + rnd(-120, 120), t: 0, fuse: .7, r: (42 + 7 * w.lv) * CFG.attack.size, dmg: wm('bombs', w.lv) * (22 + 7 * w.lv), shape: 'urchin' });
       }
     } },
-  bolt: { name: 'Bolt', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>', desc: 'Auto-targeting bar projectiles.',
+  bolt: { name: 'Bolt', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6l4.5-4.5 11.5 11.5m-3.5 4.5l4-4M17 19l4-4"/></svg>', desc: 'Auto-targeting bar projectiles.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.3, 1 - .1 * w.lv) * P.cd;
@@ -478,7 +478,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.5, 1.7 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >> 1);
-      for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers', w.lv) * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'capsule', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', spin: 2 });
+      for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers', w.lv) * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'capsule', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', orientToVel: true });
     } },
   laser: { name: 'Laser', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20"/><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3"/></svg>', desc: 'Instant piercing beam.',
     tick(w, dt) {
@@ -498,7 +498,7 @@ const WEAPONS = {
         }
       });
     } },
-  chain: { name: 'Chain Lightning', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>', desc: 'Lightning leaps between targets.',
+  chain: { name: 'Chain Lightning', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>', desc: 'Lightning leaps between targets.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       let tg = nearest(); if (!tg || Math.hypot(tg.x - pl.x, tg.y - pl.y) > 400) return;
@@ -559,7 +559,7 @@ const WEAPONS = {
         blasts.push({ x: tx, y: ty, t: -i * 0.08, fuse: 0.8, r: (18 + 3 * w.lv) * CFG.attack.size, dmg: wm('mortar', w.lv) * (18 + 5 * w.lv), shape: 4, shrapnel: 4 + Math.floor(w.lv * 0.5), shrapnelDmg: wm('mortar', w.lv) * (6 + 2 * w.lv) });
       }
     } },
-  charm: { name: 'Charm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>', desc: 'Charms foes to fight for you.',
+  charm: { name: 'Charm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.5-4 5.5-6 8-6s5.5 2 8 6c-2.5 4-5.5 6-8 6s-5.5-2-8-6z"/><path d="M4 12c3 1.5 5.5 2.2 8 2.2s5.0-.7 8-2.2"/></svg>', desc: 'Charms foes to fight for you.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.2, 3.2 - .3 * w.lv) * P.cd;
@@ -569,7 +569,7 @@ const WEAPONS = {
         shoot(a, 160, 10, wm('charm', w.lv) * (12 + 4 * w.lv), 1, 3.5, '--player', { charm: true, charmLv: w.lv, home: 3.5, sides: 'heart', spin: 1 });
       }
     } },
-  crossbow: { name: 'Crossbow', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M12 4v16M6 6l12 12M6 18L18 6"/></svg>', desc: 'Heavy armor-piercing bars.',
+  crossbow: { name: 'Crossbow', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', desc: 'Heavy armor-piercing bars.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.6, 1.5 - .14 * w.lv) * P.cd;
@@ -591,7 +591,6 @@ const WEAPONS = {
   comet: { name: 'Comet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M8 4l2 2M4 8l2 2"/></svg>', desc: 'Impact blast & shockwave.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
-      // Firing rate doubled (cooldown doubled to fire half as often for balance)
       w.t = Math.max(5.2, 9.6 - .7 * w.lv) * P.cd;
       const target = nearest() || { x: pl.x + rnd(-100, 100), y: pl.y + rnd(-100, 100) };
       const impactR = (65 + 14 * w.lv) * CFG.attack.size;
@@ -600,15 +599,13 @@ const WEAPONS = {
       blasts.push({ x: target.x, y: target.y, t: 0, fuse: fuseTime, r: impactR, dmg: wm('comet', w.lv) * (30 + 10 * w.lv), shape: 'decagon', kb: 400 });
       rings.push({ x: target.x, y: target.y, r: impactR, max: shockR, dmg: wm('comet', w.lv) * (15 + 5 * w.lv), delay: fuseTime, hit: new Set() });
     } },
-
-  /* NEW BALANCED WEAPONS */
   snowball: { name: 'Snowball', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v20M2 12h20"/></svg>', desc: 'Fires freezing spheres that slow foes.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(0.4, 0.9 - 0.07 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
-      shoot(a, 420, 10 + w.lv, wm('snowball', w.lv) * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 'egg', rot: a, slowOnHit: true });
+      shoot(a, 420, 10 + w.lv, wm('snowball', w.lv) * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 0, rot: a, slowOnHit: true, frostOnImpact: true });
     } },
   shotgun: { name: 'Shotgun', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h18v2H3zM5 8h4v8H5z"/></svg>', desc: 'Fires a wide spread of short-range buckshot.',
     tick(w, dt) {
@@ -621,30 +618,33 @@ const WEAPONS = {
         shoot(a, 600 + rnd(-50, 50), 4, wm('shotgun', w.lv) * (8 + 2 * w.lv), 1, 0.45, '--player', { sides: 'diamond', rot: a });
       }
     } },
-  chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="6" rx="2"/><path d="M8 9V6M16 9V6"/></svg>', desc: 'Continuous close-range front shredder.',
+  chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="6" rx="2"/><path d="M8 9V6M16 9V6"/></svg>', desc: 'Continuous close-range wandering shredder.',
     tick(w, dt) {
+      w.dir = (w.dir || rnd(0, TAU)) + (w.wSpeed || 0) * dt;
+      w.wSpeed = Math.max(-3.5, Math.min(3.5, (w.wSpeed || 0) + rnd(-10, 10) * dt));
       if ((w.t -= dt) > 0) return;
       w.t = 0.08 * P.cd;
-      // Sweeps back and forth within a narrower frontal arc
       const sweepArc = 0.5;
-      const sweepAngle = pl.face + Math.sin(t * 18) * (sweepArc * 0.5);
+      const sweepAngle = w.dir + Math.sin(t * 18) * (sweepArc * 0.5);
       swing(sweepAngle, 70 + w.lv * 8, 0.4, wm('chainsaw', w.lv) * (4 + 1.2 * w.lv), 80, '--player');
     } },
   flamethrower: { name: 'Flamethrower', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v6M8 9h8M6 13h12M4 17h16"/></svg>', desc: 'Streams a continuous cone of fire.',
     tick(w, dt) {
+      w.sweep = (w.sweep || 0) + 3.2 * dt;
       if ((w.t -= dt) > 0) return;
-      w.t = 0.09 * P.cd;
-      const a = pl.face + rnd(-0.25, 0.25);
-      shoot(a, 300, 14 + w.lv * 2, wm('flamethrower', w.lv) * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'flower', alpha: 0.7, spin: 5 });
+      w.t = 0.07 * P.cd;
+      const sweepArc = Math.sin(w.sweep) * (Math.PI / 4);
+      const a = pl.face + sweepArc + rnd(-0.05, 0.05);
+      shoot(a, 320, 14 + w.lv * 2, wm('flamethrower', w.lv) * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'flower', alpha: 0.7, spin: 5 });
     } }
 };
 
 /* ============ PASSIVES ============ */
 const PASSIVES = {
   hp:    { name: 'Vitality',  max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>', desc: '+25 HP & heal 25.',   fn() { P.maxHp += 25; pl.hp = Math.min(P.maxHp, pl.hp + 25); } },
-  spd:   { name: 'Swiftness', max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>', desc: '+10% speed.',          fn() { P.speed *= 1.1; } },
+  spd:   { name: 'Swiftness', max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2l-4-5-3 1-3-4H4v8z"/><path d="M4 12h5"/><path d="M8 8l3 3"/></svg>', desc: '+10% speed.',          fn() { P.speed *= 1.1; } },
   mag:   { name: 'Magnet',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7v4a8 8 0 0 0 16 0V7M4 7h4v4H4zm12 0h4v4h-4z"/></svg>', desc: '+50% pickup range.',        fn() { P.magnet *= 1.5; } },
-  dmg:   { name: 'Power',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6l4.5-4.5 11.5 11.5m-3.5 4.5l4-4M17 19l4-4"/></svg>', desc: '+15% damage.',              fn() { P.dmg += .15; } },
+  dmg:   { name: 'Power',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5h-2v6h-2V7H9l3-5z"/><path d="M6 15l2 5h8l2-5"/><path d="M12 13v4M8 17h8"/></svg>', desc: '+15% damage.',              fn() { P.dmg += .15; } },
   cd:    { name: 'Haste',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M12 2v3"/></svg>', desc: '+10% attack speed.',  fn() { P.cd *= .9; } },
   regen: { name: 'Regen',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m-8-8h16"/></svg>', desc: '+0.5 HP/sec.', fn() { P.regen += .5; } },
   dodge: { name: 'Dodge',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8L22 12L18 16M6 8L2 12L6 16M14 4L10 20"/></svg>', desc: '+6% dodge chance.', fn() { P.dodge += .06; } },
@@ -664,7 +664,6 @@ function applyPalette() {
   const hs = (off, s, l) => `hsl(${(base + off) % 360}, ${s}%, ${l}%)`;
   C['--player'] = hs(0, 80, 55);
   C['--gem']    = hs(0, 85, 65);
-  // Match all player weapon hues directly to player base color
   C['--shot']   = C['--player'];
   C['--shot2']  = hs(0, 85, 70);
   C['--shot3']  = hs(0, 75, 45);
@@ -683,13 +682,17 @@ function applyPalette() {
 
   const stageHue = Math.floor(Math.random() * 360);
   C['--obstacle'] = `hsl(${stageHue}, 18%, 28%)`;
+  C['--bg']       = `hsl(${stageHue}, 22%, 10%)`;
+
+  document.documentElement.style.setProperty('--bg', C['--bg']);
+  document.documentElement.style.setProperty('--obstacle', C['--obstacle']);
 }
 
 /* ============ STATE ============ */
 let W, H, dpr, state = 'menu', t = 0, kills = 0, acc = 0, nid = 0, nextBoss = 0, best = 0, opts = [], stick = null;
 let eshots = [], finalSpawned = false, finalDead = false, split = null, otStart = null, score = 0, banner = null, hiScore = 0, bestSplit = 0, bossN = 0;
 let pl, P, enemies = [], projs = [], gems = [], parts = [], rings = [], orbs = [], blasts = [], zones = [], slashes = [], zaps = [], minesArr = [];
-let keysHeld = 0, obelisksCompleted = 0, keyDrops = [], obelisks = [];
+let keysHeld = 0, activationsCompleted = 0, keyDrops = [], activations = [];
 let respawnTimer = 0;
 let stageType = 0;
 const grid = new Map(), K = {};
@@ -763,6 +766,16 @@ function chunkAt(i, j) {
     for (let q = 0; q < 8; q++) placeCirc(18 + r() * 12);
   } else if (stg === 11) {
     for (let q = 0; q < 5; q++) placeCirc(35 + r() * 45);
+  } else if (stg === 12) {
+    for (let q = 0; q < 6; q++) placeCirc(24 + r() * 20);
+  } else if (stg === 13) {
+    for (let q = 0; q < 3; q++) { placeRect(180 + r() * 60, 24); placeRect(24, 180 + r() * 60); }
+  } else if (stg === 14) {
+    for (let q = 0; q < 12; q++) placeCirc(12 + r() * 28);
+  } else if (stg === 15) {
+    if (r() < 0.7) { placeRect(220, 30); placeRect(30, 220); placeRect(100, 100); }
+  } else if (stg === 16) {
+    for (let q = 0; q < 4; q++) { placeRect(70 + r() * 30, 70 + r() * 30); placeCirc(30 + r() * 20); }
   } else {
     for (let q=0, n=(r()<.8?1+(r()<.5)+(r()<.25):0); q<n; q++) {
       const kind = r(); let w, h;
@@ -771,7 +784,6 @@ function chunkAt(i, j) {
     }
   }
 
-  // Randomly place obelisks in distant chunks
   if (!finalDead && (i !== 0 || j !== 0) && r() < 0.035 && Math.hypot(i * CHUNK, j * CHUNK) > 350) {
     const obRadius = 70;
     const overlapsObstacle = (ox, oy) => {
@@ -790,8 +802,8 @@ function chunkAt(i, j) {
     for (let attempt = 0; attempt < 10; attempt++) {
       const ox = i * CHUNK + 100 + r() * (CHUNK - 200);
       const oy = j * CHUNK + 100 + r() * (CHUNK - 200);
-      if (!obelisks.some(o => Math.hypot(o.x - ox, o.y - oy) < 250) && !overlapsObstacle(ox, oy)) {
-        obelisks.push({ x: ox, y: oy, active: false, charge: 0, maxCharge: 20, ringR: 240, completed: false });
+      if (!activations.some(o => Math.hypot(o.x - ox, o.y - oy) < 250) && !overlapsObstacle(ox, oy)) {
+        activations.push({ x: ox, y: oy, active: false, charge: 0, maxCharge: 20, ringR: 200, completed: false });
         break;
       }
     }
@@ -878,11 +890,11 @@ function onFinalBoss(e) {
   if (!bestSplit || t < bestSplit) { bestSplit = t; try { localStorage.setItem('ss-split', t); } catch (e) {} }
   banner = { text: 'FINAL BOSS DEFEATED  ' + fmt(t), t: 6 };
 
-  for (const ob of obelisks) {
+  for (const ob of activations) {
     burst(ob.x, ob.y, '--flash', 30);
     blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: 150, dmg: 0, shape: 'star8' });
   }
-  obelisks = [];
+  activations = [];
   keyDrops = [];
 
   if (e) {
@@ -1043,11 +1055,11 @@ function togglePause() {
 }
 
 function start() {
-  stageType = Math.floor(Math.random() * 12);
+  stageType = Math.floor(Math.random() * 17);
   chunks.clear(); grid.clear();
   t = 0; kills = 0; acc = 0; nid = 0; nextBoss = CFG.spawn.bossEvery; respawnTimer = 0;
   eshots = []; finalSpawned = finalDead = false; split = otStart = banner = null; score = 0; bossN = 0;
-  keysHeld = 0; obelisksCompleted = 0; keyDrops = []; obelisks = [];
+  keysHeld = 0; activationsCompleted = 0; keyDrops = []; activations = [];
   enemies = []; projs = []; gems = []; parts = []; rings = []; orbs = []; blasts = []; zones = []; slashes = []; zaps = []; minesArr = [];
   
   const pShape = ALL_SHAPES[Math.floor(Math.random() * ALL_SHAPES.length)];
@@ -1088,7 +1100,6 @@ function update(dt) {
   pl.x += dx * P.speed * dt; pl.y += dy * P.speed * dt; collide(pl, pRad());
   pl.iv -= dt; pl.hp = Math.min(P.maxHp, pl.hp + P.regen * dt);
 
-  // Victory rainbow movement trail
   if (finalDead && pl.moving && Math.random() < 0.6) {
     parts.push({
       x: pl.x + rnd(-6, 6),
@@ -1269,6 +1280,9 @@ function update(dt) {
         p.vx = Math.cos(na) * p.sp; p.vy = Math.sin(na) * p.sp;
       }
     }
+    if (p.orientToVel) {
+      p.rot = Math.atan2(p.vy, p.vx);
+    }
     if (p.wander) {
       const a = Math.atan2(p.vy, p.vx) + Math.sin(p.age * 5) * dt * p.wander;
       p.vx = Math.cos(a) * p.sp; p.vy = Math.sin(a) * p.sp;
@@ -1279,6 +1293,24 @@ function update(dt) {
     if (!dead) query(p.x, p.y, p.r, e => {
       if (dead || e.ally || p.hit.includes(e) || Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r) return;
       if (p.slowOnHit) e.slowTimer = 1.2;
+      if (p.frostOnImpact) {
+        query(p.x, p.y, 45, fe => {
+          if (!fe.ally) {
+            hurt(fe, p.dmg * 0.2);
+            fe.slowTimer = 1.2;
+          }
+        });
+        for (let k = 0; k < 6; k++) {
+          const fa = rnd(0, TAU), fs = rnd(20, 80);
+          parts.push({ x: p.x, y: p.y, vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs, life: rnd(0.3, 0.6), col: '--gem' });
+        }
+      }
+      if (p.shatter) {
+        for (let k = 0; k < 3; k++) {
+          const sa = rnd(0, TAU);
+          projs.push({ x: p.x, y: p.y, vx: Math.cos(sa) * 320, vy: Math.sin(sa) * 320, sp: 320, r: 6, dmg: p.shardDmg || (p.dmg * 0.45), pierce: 1, life: 0.45, col: '--player', hit: [e], age: 0, sides: 'diamond', rot: sa });
+        }
+      }
       if (p.charm) {
         if (e.type && e.type.final) {
           p.hit.push(e);
@@ -1333,7 +1365,6 @@ function update(dt) {
     if (d < pr + 5) { gain(g.v); gems.splice(i, 1); }
   }
 
-  // Key collection logic
   for (let i = keyDrops.length - 1; i >= 0; i--) {
     const k = keyDrops[i], ax = pl.x - k.x, ay = pl.y - k.y, d = Math.hypot(ax, ay) || 1;
     if (d < P.magnet * 1.2) k.m = 1;
@@ -1345,8 +1376,7 @@ function update(dt) {
     }
   }
 
-  // Obelisk interaction & charging logic
-  for (const ob of obelisks) {
+  for (const ob of activations) {
     if (ob.completed) continue;
     const d = Math.hypot(pl.x - ob.x, pl.y - ob.y);
     if (!ob.active) {
@@ -1361,11 +1391,11 @@ function update(dt) {
         if (ob.charge >= ob.maxCharge) {
           ob.completed = true;
           ob.active = false;
-          obelisksCompleted++;
+          activationsCompleted++;
           burst(ob.x, ob.y, '--flash', 50);
           blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: ob.ringR * 1.25, dmg: 1200, shape: 'star8' });
           
-          if (obelisksCompleted >= 5 && !finalSpawned) {
+          if (activationsCompleted >= 5 && !finalSpawned) {
             finalSpawned = true;
             const finalPool = [ENEMIES.finalboss, ENEMIES.finalbossB, ENEMIES.finalbossC];
             const fb = finalPool[Math.floor(Math.random() * finalPool.length)];
@@ -1373,7 +1403,6 @@ function update(dt) {
           }
         }
       } else {
-        // Obelisk unwinds at double the speed when outside the circle
         ob.charge = Math.max(0, ob.charge - dt * 2.0);
       }
     }
@@ -1406,14 +1435,7 @@ const MULTI = {
   spine: { parts: [-0.84, -0.28, 0.28, 0.84].map(cx => rect(cx - 0.16, -0.65, cx + 0.16, 0.65)).concat([rect(-0.84, -0.16, 0.84, 0.16)]) },
   cog: { parts: [orient(Array.from({ length: 10 }, (_, i) => [[-11, 0.72], [-6, 1], [6, 1], [11, 0.72]].map(([d, rr]) => { const a = (i * 36 + d) * Math.PI / 180; return [rr * Math.cos(a), rr * Math.sin(a)]; })).flat())], holes: [[0, 0, 0.3]] },
   starfighter: { parts: [polar(a => 0.5 + 0.7 * Math.pow(Math.max(0, Math.cos(a)), 3) + 0.55 * Math.exp(-(((Math.abs(wrapA(a)) - 2.3) / 0.32) ** 2)), 90)] },
-  jet: { parts: [orient([[1.1, 0], [-0.4, 1.25], [-0.65, 1.15], [-0.45, 0.6], [-0.75, 0.3], [-0.55, 0], [-0.75, -0.3], [-0.45, -0.6], [-0.65, -1.15], [-0.4, -1.25]])] },
   tablet: { parts: [orient([[-0.95, -0.45], [-0.95, 0.45], [-0.75, 0.65], [0.75, 0.65], [0.95, 0.45], [0.95, -0.45], [0.75, -0.65], [-0.75, -0.65]])] },
-  rocket: { parts: [
-    rect(-0.7, -0.3, 0.6, 0.3),
-    orient([[0.6, -0.3], [1.2, 0], [0.6, 0.3]]),
-    orient([[-0.1, -0.3], [-0.75, -0.8], [-0.75, -0.3]]),
-    orient([[-0.1, 0.3], [-0.75, 0.8], [-0.75, 0.3]])
-  ] },
   bar: { parts: [rect(-1.2, -0.22, 1.2, 0.22)] }
 };
 
@@ -1421,6 +1443,35 @@ function polyPath(x, y, r, n, rot, c = ctx) {
   c.beginPath();
   if (!n || n === 'circle') {
     c.arc(x, y, r, 0, TAU);
+  } else if (n === 'rocket') {
+    const pts = [[r * 1.1, 0], [r * 0.5, r * 0.35], [-r * 0.4, r * 0.35], [-r * 0.9, r * 0.75], [-r * 0.9, r * 0.35], [-r * 0.9, -r * 0.35], [-r * 0.9, -r * 0.75], [-r * 0.4, -r * 0.35], [r * 0.5, -r * 0.35]];
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'quartz') {
+    const pts = [[r * 1.3, 0], [r * 0.7, -r * 0.55], [-r * 0.7, -r * 0.55], [-r * 1.3, 0], [-r * 0.7, r * 0.55], [r * 0.7, r * 0.55]];
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'pointer') {
+    const pts = [[r * 1.1, 0], [-r * 0.3, -r * 0.7], [-r * 0.3, -r * 0.25], [-r * 0.95, -r * 0.25], [-r * 0.95, r * 0.25], [-r * 0.3, r * 0.25], [-r * 0.3, r * 0.7]];
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'fan') {
+    const startA = rot - Math.PI / 3, endA = rot + Math.PI / 3;
+    c.moveTo(x, y);
+    c.arc(x, y, r * 1.15, startA, endA);
+    c.closePath();
   } else if (n === 'flame') {
     for (let i = 0; i <= 16; i++) {
       const a = rot + (i / 16 - 0.5) * 0.8;
@@ -1566,16 +1617,21 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'drop') {
-    const rotCCW = rot - Math.PI / 2;
-    const cos = Math.cos(rotCCW), sin = Math.sin(rotCCW);
+    // Droplet shape path centered at origin (Flipped 180 deg)
+    const effectiveRot = rot - Math.PI / 2;
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
     const tr = (px, py) => [x + px * cos - py * sin, y + px * sin + py * cos];
-    const [tX, tY] = tr(0, -r * 1.15);
-    const [bX, bY] = tr(0, r * 0.95);
-    const [rcX, rcY] = tr(r * 1.1, r * 0.3);
-    const [lcX, lcY] = tr(-r * 1.1, r * 0.3);
-    c.moveTo(tX, tY);
-    c.quadraticCurveTo(rcX, rcY, bX, bY);
-    c.quadraticCurveTo(lcX, lcY, tX, tY);
+    const s = r / 45;
+    const [p0x, p0y] = tr(0 * s, -45 * s);
+    c.moveTo(p0x, p0y);
+    const [c1x, c1y] = tr(8 * s, -28 * s), [c2x, c2y] = tr(32 * s, -8 * s), [p1x, p1y] = tr(32 * s, 15 * s);
+    c.bezierCurveTo(c1x, c1y, c2x, c2y, p1x, p1y);
+    const [c3x, c3y] = tr(32 * s, 32.6 * s), [c4x, c4y] = tr(17.6 * s, 47 * s), [p2x, p2y] = tr(0 * s, 47 * s);
+    c.bezierCurveTo(c3x, c3y, c4x, c4y, p2x, p2y);
+    const [c5x, c5y] = tr(-17.6 * s, 47 * s), [c6x, c6y] = tr(-32 * s, 32.6 * s), [p3x, p3y] = tr(-32 * s, 15 * s);
+    c.bezierCurveTo(c5x, c5y, c6x, c6y, p3x, p3y);
+    const [c7x, c7y] = tr(-32 * s, -8 * s), [c8x, c8y] = tr(-8 * s, -28 * s);
+    c.bezierCurveTo(c7x, c7y, c8x, c8y, p0x, p0y);
     c.closePath();
   } else if (n === 'hourglass') {
     const pts = [[-r * 0.75, -r * 0.95], [r * 0.75, -r * 0.95], [0, 0], [r * 0.75, r * 0.95], [-r * 0.75, r * 0.95], [0, 0]];
@@ -1732,6 +1788,135 @@ function polyPath(x, y, r, n, rot, c = ctx) {
       i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
     });
     c.closePath();
+  } else if (n === 'stairs') {
+    // Stairs: rotated 45 degrees CCW
+    const effectiveRot = rot - Math.PI / 4;
+    const pts = [[-0.88, 0.82], [-0.88, 0.38], [-0.44, 0.38], [-0.44, -0.02], [0, -0.02], [0, -0.42], [0.44, -0.42], [0.44, -0.82], [0.88, -0.82], [0.88, 0.82]];
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'chevron') {
+    // Chevron rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const pts = [[0, -0.86], [0.88, 0.06], [0.88, 0.86], [0, -0.06], [-0.88, 0.86], [-0.88, 0.06]];
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'obelisk') {
+    // Obelisk rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const pts = [[0, -0.96], [0.48, -0.56], [0.48, 0.96], [-0.48, 0.96], [-0.48, -0.56]];
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'lattice') {
+    // 5 rects in lattice pattern with touching corners
+    const rects = [
+      [-0.9, -0.9, 0.6, 0.6],
+      [0.3, -0.9, 0.6, 0.6],
+      [-0.3, -0.3, 0.6, 0.6],
+      [-0.9, 0.3, 0.6, 0.6],
+      [0.3, 0.3, 0.6, 0.6]
+    ];
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    rects.forEach(([rx, ry, rw, rh]) => {
+      const p = [[rx, ry], [rx + rw, ry], [rx + rw, ry + rh], [rx, ry + rh]];
+      p.forEach(([px, py], i) => {
+        const vx = x + px * r * cos - py * r * sin, vy = y + px * r * sin + py * r * cos;
+        i ? c.lineTo(vx, vy) : c.moveTo(vx, vy);
+      });
+    });
+    c.closePath();
+  } else if (n === 'flask') {
+    // Flask rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const pts = [[-0.24, -0.82], [0.24, -0.82], [0.24, -0.18], [0.88, 0.82], [-0.88, 0.82], [-0.24, -0.18]];
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'magnet') {
+    // Symmetrical Horseshoe Magnet rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    const tr = (px, py) => [x + px * r * cos - py * r * sin, y + px * r * sin + py * r * cos];
+    const xo = 0.8, xi = 0.35, yTip = -0.75, yArch = 0.15;
+    const [p0x, p0y] = tr(xo, yTip);
+    c.moveTo(p0x, p0y);
+    const [p1x, p1y] = tr(xo, yArch);
+    c.lineTo(p1x, p1y);
+    const [c1x, c1y] = tr(xo, yArch + (xo - xi) * 1.5), [c2x, c2y] = tr(-xo, yArch + (xo - xi) * 1.5), [p2x, p2y] = tr(-xo, yArch);
+    c.bezierCurveTo(c1x, c1y, c2x, c2y, p2x, p2y);
+    const [p3x, p3y] = tr(-xo, yTip);
+    c.lineTo(p3x, p3y);
+    const [p4x, p4y] = tr(-xi, yTip);
+    c.lineTo(p4x, p4y);
+    const [p5x, p5y] = tr(-xi, yArch);
+    c.lineTo(p5x, p5y);
+    const [c3x, c3y] = tr(-xi, yArch + xi * 0.8), [c4x, c4y] = tr(xi, yArch + xi * 0.8), [p6x, p6y] = tr(xi, yArch);
+    c.bezierCurveTo(c3x, c3y, c4x, c4y, p6x, p6y);
+    const [p7x, p7y] = tr(xi, yTip);
+    c.lineTo(p7x, p7y);
+    c.closePath();
+  } else if (n === 'arch') {
+    // Arch rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    const tr = (px, py) => [x + px * r * cos - py * r * sin, y + px * r * sin + py * r * cos];
+    const s = 1 / 46;
+    const [p0x, p0y] = tr(-32 * s, 23 * s);
+    c.moveTo(p0x, p0y);
+    const [p1x, p1y] = tr(-32 * s, -23 * s);
+    c.lineTo(p1x, p1y);
+    const [c1x, c1y] = tr(-32 * s, -55 * s), [c2x, c2y] = tr(32 * s, -55 * s), [p2x, p2y] = tr(32 * s, -23 * s);
+    c.bezierCurveTo(c1x, c1y, c2x, c2y, p2x, p2y);
+    const [p3x, p3y] = tr(32 * s, 23 * s);
+    c.lineTo(p3x, p3y);
+    c.closePath();
+  } else if (n === 'leaf') {
+    // Leaf rotated 45 degrees CW
+    const effectiveRot = rot + Math.PI / 4;
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    const tr = (px, py) => [x + px * r * cos - py * r * sin, y + px * r * sin + py * r * cos];
+    const s = 1 / 50;
+    const [p0x, p0y] = tr(-40 * s, 40 * s);
+    c.moveTo(p0x, p0y);
+    const [c1x, c1y] = tr(-40 * s, -10 * s), [c2x, c2y] = tr(-10 * s, -40 * s), [p1x, p1y] = tr(40 * s, -40 * s);
+    c.bezierCurveTo(c1x, c1y, c2x, c2y, p1x, p1y);
+    const [c3x, c3y] = tr(40 * s, 10 * s), [c4x, c4y] = tr(10 * s, 40 * s);
+    c.bezierCurveTo(c3x, c3y, c4x, c4y, p0x, p0y);
+    c.closePath();
+  } else if (n === 'zigzag') {
+    // Zigzag rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const pts = [[-0.92, -0.08], [-0.48, -0.56], [0, -0.08], [0.48, -0.56], [0.92, -0.08], [0.92, 0.56], [0.48, 0.08], [0, 0.56], [-0.48, 0.08], [-0.92, 0.56]];
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
+  } else if (n === 'bolt') {
+    // Bolt rotated 90 degrees CW
+    const effectiveRot = rot + Math.PI / 2;
+    const pts = [[0.16, -0.92], [-0.64, 0.12], [-0.12, 0.12], [-0.28, 0.92], [0.64, -0.2], [0.1, -0.2]];
+    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
+    pts.forEach(([px, py], i) => {
+      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
+      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
+    });
+    c.closePath();
   } else if (MULTI[n]) {
     const m = MULTI[n], cs = Math.cos(rot), sn = Math.sin(rot);
     for (const pts of m.parts) tracePts(c, x, y, r, rot, pts);
@@ -1847,49 +2032,49 @@ function draw() {
     poly(g.x, g.y, 4, 4, Math.PI / 4);
   }
 
-  // Draw Key Drops
   for (const k of keyDrops) {
     ctx.fillStyle = '#ffffff';
-    poly(k.x, k.y, 10, 'star', t * 3);
+    poly(k.x, k.y, 10, pl.sides, t * 3);
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 
-  // Draw Obelisks
-  for (const ob of obelisks) {
+  for (const ob of activations) {
     ctx.save();
+    const drawX = ob.x;
+    const drawY = ob.y;
+
     if (ob.completed) {
       ctx.fillStyle = C['--player'];
-      poly(ob.x, ob.y, 40, 5, -Math.PI / 2);
+      poly(drawX, drawY, 60, 3, -Math.PI / 2);
       ctx.fillStyle = '#ffffff';
-      poly(ob.x, ob.y, 16, 'star', t);
+      poly(drawX, drawY, 16, pl.sides, t);
     } else if (ob.active) {
-      const inside = Math.hypot(pl.x - ob.x, pl.y - ob.y) <= ob.ringR;
+      const inside = Math.hypot(pl.x - drawX, pl.y - drawY) <= ob.ringR;
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 4;
       ctx.setLineDash(inside ? [] : [10, 8]);
       ctx.beginPath();
-      ctx.arc(ob.x, ob.y, ob.ringR, 0, TAU);
+      ctx.arc(drawX, drawY, ob.ringR, 0, TAU);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.strokeStyle = C['--player'];
       ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.arc(ob.x, ob.y, ob.ringR, -Math.PI / 2, -Math.PI / 2 + (ob.charge / ob.maxCharge) * TAU);
+      ctx.arc(drawX, drawY, ob.ringR, -Math.PI / 2, -Math.PI / 2 + (ob.charge / ob.maxCharge) * TAU);
       ctx.stroke();
 
-      // Pentagon does 2 full rotations (2 * TAU = 4*PI) across complete charge up
-      const rotAngle = -Math.PI / 2 + (ob.charge / ob.maxCharge) * (TAU * 2);
+      const rotAngle = -Math.PI / 2 + (ob.charge / ob.maxCharge) * (TAU * 3);
       ctx.fillStyle = '#ffffff';
-      poly(ob.x, ob.y, 40, 5, rotAngle);
+      poly(drawX, drawY, 60, 3, rotAngle);
     } else {
       if (keysHeld > 0) {
         ctx.fillStyle = '#ffffff';
-        poly(ob.x, ob.y, 40, 5, -Math.PI / 2);
+        poly(drawX, drawY, 60, 3, -Math.PI / 2);
       } else {
-        polyPath(ob.x, ob.y, 40, 5, -Math.PI / 2);
+        polyPath(drawX, drawY, 60, 3, -Math.PI / 2);
       }
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
@@ -2082,18 +2267,16 @@ function draw() {
   }
   ctx.fillRect(0, 0, W * (finalDead ? 1 : Math.min(1, pl.xp / need())), 8);
   
-  // UI Display
   ctx.fillStyle = C['--fg']; ctx.font = '600 14px system-ui,sans-serif'; ctx.textBaseline = 'top';
   ctx.textAlign = 'left'; 
   ctx.fillText('HP  ' + Math.ceil(Math.max(0, pl.hp)) + '/' + P.maxHp, 12, 16);
   ctx.fillText('TIME  ' + fmt(t) + (split !== null ? '  (split ' + fmt(split) + ')' : ''), 12, 36);
-  ctx.fillText('OBELISKS: ' + obelisksCompleted + '/5', 12, 56);
+  ctx.fillText('ACTIVATIONS: ' + activationsCompleted + '/5', 12, 56);
 
-  // Held key stars in white aligned on a line below Obelisks counter
   if (keysHeld > 0) {
     ctx.fillStyle = '#ffffff';
     for (let k = 0; k < keysHeld; k++) {
-      poly(20 + k * 20, 84, 7, 'star', t * 2);
+      poly(20 + k * 20, 84, 7, pl.sides, t * 2);
     }
   }
 
