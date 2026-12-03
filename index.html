@@ -281,7 +281,7 @@ const MOVES = {
     if ((e.tm -= dt) <= 0) {
       e.tm = 2.6; const n = 24;
       for (let i = 0; i < n; i++) eShot(e, i * TAU / n, CFG.eshot.speed * 0.85, e.type.dmg * 0.4, 6);
-      blasts.push({ x: pl.x + rnd(-60, 60), y: pl.y + rnd(-60, 60), t: 0, fuse: 0.75, r: 65, dmg: e.type.dmg, shape: 'star' });
+      blasts.push({ x: pl.x + rnd(-60, 60), y: pl.y + rnd(-60, 60), t: 0, fuse: 0.75, r: 65, dmg: e.type.dmg, shape: 'star', col: '--boss' });
     }
   },
   hop:    (e, a) => { e.ma = a; e.sm = ((t + e.id * .37) % 1) < .3 ? 3.3 : 0; },
@@ -2107,20 +2107,23 @@ function draw() {
   }
   for (const b of blasts) {
     const s = b.shape || 0;
+    const blastCol = b.col || '--player';
     if (b.t < b.fuse) {
       const progress = Math.min(1, b.t / b.fuse);
       const currentR = b.r * (0.2 + 0.8 * progress);
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       poly(b.x, b.y, currentR, s, 0);
       ctx.globalAlpha = .5;
-      ctx.strokeStyle = finalDead ? getRainbow(b.x + b.y) : C['--player'];
+      ctx.strokeStyle = finalDead ? getRainbow(b.x + b.y) : C[blastCol];
       ctx.lineWidth = 2;
       polyPath(b.x, b.y, b.r, s, 0);
       ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
       ctx.globalAlpha = Math.max(0, 1 - (b.t - b.fuse) / .25) * .6;
-      ctx.fillStyle = finalDead ? getRainbow(b.x + b.y + 60) : C['--player']; poly(b.x, b.y, b.r, s, 0); ctx.globalAlpha = 1;
+      ctx.fillStyle = finalDead ? getRainbow(b.x + b.y + 60) : C[blastCol];
+      poly(b.x, b.y, b.r, s, 0); 
+      ctx.globalAlpha = 1;
     }
   }
   for (const s of slashes) { 
