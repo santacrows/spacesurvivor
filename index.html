@@ -439,7 +439,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 1.6 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >= 3) + (w.lv >= 5);
-      for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 11, wm('axe', w.lv) * (14 + 5 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'trapezoid', spin: 12 });
+      for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 11, wm('axe', w.lv) * (14 + 5 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'kite', spin: 12 });
     } },
   daggers: { name: 'Daggers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18L18 6"/><path d="M14 6l4 0l0 4"/><path d="M6 14l0 4l4 0"/></svg>', desc: 'Throws front & back daggers.',
     tick(w, dt) {
@@ -2033,7 +2033,7 @@ function draw() {
   for (const z of zones) {
     if (z.turret) {
       ctx.fillStyle = finalDead ? getRainbow(z.x + z.y) : C['--player']; 
-      poly(z.x, z.y, z.r, 4, t * 2);
+      poly(z.x, z.y, z.r, 5, t * 2);
     } else {
       ctx.globalAlpha = Math.min(.55, z.life / z.max);
       ctx.fillStyle = finalDead ? getRainbow(z.x * 0.5 + z.y * 0.5) : C['--player'];
@@ -2157,7 +2157,7 @@ function draw() {
   ctx.globalAlpha = 1; ctx.lineWidth = 3;
   
   ctx.fillStyle = finalDead ? getRainbow(160) : C['--player']; 
-  for (const m of minesArr) poly(m.x, m.y, 8, 3, t * 3);
+  for (const m of minesArr) poly(m.x, m.y, 8, 'gear', t * 3);
   
   for (const o of orbs) {
     ctx.fillStyle = finalDead ? getRainbow(Math.atan2(o.y - pl.y, o.x - pl.x) * 180 / Math.PI + 90) : C['--player'];
