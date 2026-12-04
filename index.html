@@ -176,7 +176,7 @@ const CFG = {
   ot: { dmg: .20, spd: .05, spdCap: 2.5 },
   eshot: { every: 3.4, speed: 170, range: 450 },
   wmul:  { aura: .56, bombs: .8, vortex: .85, scythe: .85, mines: .9, slimetrail: .93,
-           chain: 5.5, sentinel: 3, ricochet: 5, laser: 4.4, whirlwind: 4.2, shards: 3.9, needles: 3, bolt: 1.5, mace: 2.3,
+           chain: 5.5, sentinel: 3, : 5, laser: 4.4, whirlwind: 4.2, shards: 3.9, needles: 3, bolt: 1.5, mace: 2.3,
            gatling: 0.85, axe: 1.3, mortar: 3.0, charm: 2.0, crossbow: 5.0, tidalwave: 2.2, comet: 3.5,
            snowball: 2.2, shotgun: 3.2, chainsaw: 2.5, flamethrower: 1.8 },
   early: { aura: -.25, mace: -.6, seekers: 4.2, bolt: 5, bombs: 2.2, daggers: 2, gatling: 1.0, axe: 0.3 }
@@ -459,7 +459,7 @@ const WEAPONS = {
       w.t = Math.max(.8, 2.2 - .2 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
-      shoot(a, 500, 10, wm('ricochet', w.lv) * (12 + 4 * w.lv), 3 + (w.lv >> 1), 2.5, '--player', { bounce: true, sides: 'gear', spin: 10 });
+      shoot(a, 500, 10, wm('ricochet', w.lv) * (12 + 4 * w.lv), 3 + (w.lv >> 1), 2.5, '--player', { bounce: true, sides: 'ring', spin: 10 });
     } },
   bombs: { name: 'Bombs', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3"/><path d="M19 3h2v2"/></svg>', desc: 'Drops cluster bombs.',
     tick(w, dt) {
