@@ -14,16 +14,12 @@
   --flash: #666;
   --player: #3b82f6;
   --gem: #60a5fa;
-  --shot: #3b82f6;
-  --shot2: #60a5fa;
-  --shot3: #1d4ed8;
   --e1: #ef4444;
   --e2: #dc2626;
   --e3: #f87171;
   --e4: #b91c1c;
   --e5: #991b1b;
   --boss: #991b1b;
-  --boss-dulled: #6b21a8;
   --b1: #1e3a8a;
   --b2: #3b82f6;
   --b3: #1d4ed8;
@@ -113,7 +109,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   box-shadow: 0 6px 16px rgba(0,0,0,0.25);
 }
 .card em { font-style: normal; font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: 0.5px; }
-.card span { font-size: 12px; opacity: 0.9; line-height: 1.35; }
 .card small { opacity: .5; font-weight: bold; }
 .card-icon { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--fg); }
 
@@ -121,7 +116,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .cards { gap: 6px; }
   .card { padding: 10px 8px; }
   .card-icon { width: 28px; height: 28px; }
-  .card span { font-size: 11px; }
 }
 
 /* Shape Gallery Showcase Grid */
@@ -167,7 +161,7 @@ const getRainbow = (offset = 0, s = 100, l = 65) => {
 const CFG = {
   player: { r: 18, speed: 192.5, hp: 100, magnet: 70, iframes: .4, baseRegen: 0.5 },
   spawn: { base: 1.2, ramp: .025, capMin: 400, capMax: 1000, capPerLv: 4, bossEvery: 90, flankBias: .5, flankFrom: 300, respawnCd: 0.35 },
-  scale: { hp: .05, dmg: .03, spd: .004, spawn: .15 },
+  scale: { spawn: .15 },
   enemySpeed: 1.2,
   attack: { size: 1, power: 1 },
   xpBase: 5, xpStep: 6,
@@ -284,15 +278,15 @@ const MOVES = {
     if ((e.tm -= dt) <= 0) {
       e.tm = 2.6; const n = 24;
       for (let i = 0; i < n; i++) eShot(e, i * TAU / n, CFG.eshot.speed * 0.85, e.type.dmg * 0.4, 6);
-      blasts.push({ 
-        x: pl.x + rnd(-60, 60), 
-        y: pl.y + rnd(-60, 60), 
-        t: 0, 
-        fuse: 0.75, 
-        r: 65, 
-        dmg: e.type.dmg, 
+      blasts.push({
+        x: pl.x + rnd(-60, 60),
+        y: pl.y + rnd(-60, 60),
+        t: 0,
+        fuse: 0.75,
+        r: 65,
+        dmg: e.type.dmg,
         shape: e.type.sides,
-        col: '--boss' 
+        col: '--boss'
       });
     }
   },
@@ -304,7 +298,7 @@ function eShot(e, a, spd, d, life) { eshots.push({ x: e.x, y: e.y, vx: Math.cos(
 
 /* ============ WEAPONS ============ */
 const WEAPONS = {
-  windmill: { name: 'Windmill', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L12 2M12 12L20 17M12 12L4 17"/><path d="M12 2L16 6M20 17L16 21M4 17L8 13"/></svg>', desc: 'Rotating blades slice nearby foes.',
+  windmill: { name: 'Windmill', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L12 2M12 12L20 17M12 12L4 17"/><path d="M12 2L16 6M20 17L16 21M4 17L8 13"/></svg>',
     tick(w, dt) {
       w.a = (w.a || 0) + dt * (3.2 + 0.35 * w.lv);
       const n = 3, R = 55 + 7.5 * w.lv, bw = 12 + 2 * w.lv;
@@ -327,7 +321,7 @@ const WEAPONS = {
         });
       }
     } },
-  punch: { name: 'Punch', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 11V6a2 2 0 0 0-4 0v1a2 2 0 0 0-4 0V4a2 2 0 0 0-4 0v7a6 6 0 0 0 12 0z"/><path d="M6 14v4a2 2 0 0 0 2 2h7a4 4 0 0 0 4-4v-3"/></svg>', desc: 'Heavy close-range punches.',
+  punch: { name: 'Punch', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 11V6a2 2 0 0 0-4 0v1a2 2 0 0 0-4 0V4a2 2 0 0 0-4 0v7a6 6 0 0 0 12 0z"/><path d="M6 14v4a2 2 0 0 0 2 2h7a4 4 0 0 0 4-4v-3"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       const tg = nearest();
@@ -336,14 +330,14 @@ const WEAPONS = {
       w.t = Math.max(.28, .65 - .06 * w.lv) * P.cd;
       swing(Math.atan2(tg.y - pl.y, tg.x - pl.x), reach, 1.4, 28 + 9 * w.lv, 450, '--player');
     } },
-  whip: { name: 'Whip', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18C7 6 13 6 15 12C17 18 21 15 21 10"/><path d="M20 7l2 3-3 1"/></svg>', desc: 'Lashes front & back arcs.',
+  whip: { name: 'Whip', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18C7 6 13 6 15 12C17 18 21 15 21 10"/><path d="M20 7l2 3-3 1"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.4, 1.0 - .09 * w.lv) * P.cd;
       const tg = nearest(), a = (tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face) + ((w.flip ^= 1) ? 0 : Math.PI);
       swing(a, 115 + 14 * w.lv, 1.2, 24 + 7 * w.lv, 180, '--player');
     } },
-  aura: { name: 'Aura', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="5"/></svg>', desc: 'Damages point-blank enemies.',
+  aura: { name: 'Aura', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="5"/></svg>',
     tick(w, dt) {
       w.r = 65 + 15 * w.lv;
       if ((w.t -= dt) > 0) return;
@@ -352,25 +346,25 @@ const WEAPONS = {
         if (Math.hypot(e.x - pl.x, e.y - pl.y) < w.r + e.r) hurt(e, wm('aura') * (7 + 3.2 * w.lv));
       });
     } },
-  scythe: { name: 'Scythe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 22L16 4"/><path d="M16 4a8 8 0 0 1-12 8"/></svg>', desc: 'Sweeps a massive wide blade.',
+  scythe: { name: 'Scythe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 22L16 4"/><path d="M16 4a8 8 0 0 1-12 8"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.0, 2.5 - .2 * w.lv) * P.cd;
       swing(rnd(0, TAU), 110 + 15 * w.lv, Math.PI * 1.5, wm('scythe') * (32 + 10 * w.lv), 250, '--player');
     } },
-  slimetrail: { name: 'Slime Trail', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fill-opacity="0.2"/><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>', desc: 'Leaves damaging, slowing slime.',
+  slimetrail: { name: 'Slime Trail', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fill-opacity="0.2"/><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0 || !pl.moving) return;
       w.t = .18 * P.cd;
       zones.push({ x: pl.x, y: pl.y, r: 18 + 3 * w.lv, life: 2.2 + .3 * w.lv, max: 2.2 + .3 * w.lv, tk: 0, dmg: wm('slimetrail') * (5 + 2 * w.lv), slow: true });
     } },
-  mines: { name: 'Mines', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m14.07-7.07l-2.12 2.12M7.05 16.95l-2.12 2.12m14.14 0l-2.12-2.12M7.05 7.05L4.93 4.93"/></svg>', desc: 'Drops heavy landmines.',
+  mines: { name: 'Mines', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m14.07-7.07l-2.12 2.12M7.05 16.95l-2.12 2.12m14.14 0l-2.12-2.12M7.05 7.05L4.93 4.93"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0 || !pl.moving) return;
       w.t = Math.max(.5, 1.2 - .1 * w.lv) * P.cd;
       minesArr.push({ x: pl.x, y: pl.y, r: 45 + 10 * w.lv, trig: 28, dmg: wm('mines') * (35 + 12 * w.lv), life: 10 });
     } },
-  orbit: { name: 'Orbit', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="21" cy="12" r="2" fill="currentColor"/></svg>', desc: 'Shield orbs circle around you.',
+  orbit: { name: 'Orbit', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="21" cy="12" r="2" fill="currentColor"/></svg>',
     tick(w, dt) {
       w.a = (w.a || 0) - dt * (4.4 + .4 * w.lv);
       const n = 1 + Math.ceil(w.lv / 2), R = 72 + 6 * w.lv, OR = 9 * CFG.attack.size;
@@ -380,13 +374,13 @@ const WEAPONS = {
         query(x, y, OR, e => { if (e.oc <= 0 && Math.hypot(e.x - x, e.y - y) < e.r + OR) { hurt(e, 10 + 4 * w.lv); e.oc = .3 * P.cd; } });
       }
     } },
-  pulse: { name: 'Pulse', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="11"/></svg>', desc: 'Knockback shockwave burst.',
+  pulse: { name: 'Pulse', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="11"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(0.75, 1.9 - .18 * w.lv) * P.cd;
       rings.push({ x: pl.x, y: pl.y, r: 10, max: (85 + 16 * w.lv) * CFG.attack.size, dmg: 16 + 6 * w.lv, hit: new Set() });
     } },
-  mace: { name: 'Mace', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M12 11v8"/><circle cx="12" cy="19" r="2"/></svg>', desc: 'Swings a heavy spiked mace.',
+  mace: { name: 'Mace', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M12 11v8"/><circle cx="12" cy="19" r="2"/></svg>',
     tick(w, dt) {
       w.a = (w.a || 0) + dt * (1.8 + 0.25 * w.lv);
       const r = 120 + 20 * w.lv;
@@ -416,47 +410,47 @@ const WEAPONS = {
         });
       }
     } },
-  whirlwind: { name: 'Whirlwind', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M6 11h12M8 16h8M11 21h2"/></svg>', desc: 'Wandering pushback tornadoes.',
+  whirlwind: { name: 'Whirlwind', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M6 11h12M8 16h8M11 21h2"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.0, 2.5 - .2 * w.lv) * P.cd;
       const a = rnd(0, TAU);
       shoot(a, 120, 42, wm('whirlwind') * (18 + 5 * w.lv), 99, 2.5, '--player', { sides: 6, spin: 8, wander: 3, alpha: 0.55 });
     } },
-  shards: { name: 'Shards', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>', desc: 'Omnidirectional shard burst.',
+  shards: { name: 'Shards', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.9, 2.2 - .2 * w.lv) * P.cd;
       const n = 5 + w.lv; w.rot = (w.rot || 0) + .3;
       for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 9, wm('shards') * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'diamond', rot: w.rot + i * TAU / n, shatter: true, shardDmg: wm('shards') * (4 + 1.2 * w.lv) });
     } },
-  needles: { name: 'Needle Storm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>', desc: 'Rapid 8-way needle streams.',
+  needles: { name: 'Needle Storm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.18, .45 - .04 * w.lv) * P.cd;
       const a0 = rnd(0, TAU);
       for (let i = 0; i < 8; i++) shoot(a0 + i * TAU / 8, 480, 3, wm('needles') * (7 + 2 * w.lv), 1, 0.7, '--player', { sides: 'bar', rot: a0 + i * TAU / 8 });
     } },
-  axe: { name: 'Axe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 10L4 20"/><path d="M13 4a5 5 0 0 1 5 5c0 2-1.5 3.5-3 4l-4-4c.5-1.5 2-3 4-3z"/><path d="M10 7a5 5 0 0 0-5 5c0 2 1.5 3.5 3 4l4-4c-.5-1.5-2-3-4-3z"/></svg>', desc: 'High arc piercing axes.',
+  axe: { name: 'Axe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 10L4 20"/><path d="M13 4a5 5 0 0 1 5 5c0 2-1.5 3.5-3 4l-4-4c.5-1.5 2-3 4-3z"/><path d="M10 7a5 5 0 0 0-5 5c0 2 1.5 3.5 3 4l4-4c-.5-1.5-2-3-4-3z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 1.6 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >= 3) + (w.lv >= 5);
       for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 11, wm('axe') * (14 + 5 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'kite', spin: 12 });
     } },
-  daggers: { name: 'Daggers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18L18 6"/><path d="M14 6l4 0l0 4"/><path d="M6 14l0 4l4 0"/></svg>', desc: 'Throws front & back daggers.',
+  daggers: { name: 'Daggers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18L18 6"/><path d="M14 6l4 0l0 4"/><path d="M6 14l0 4l4 0"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.25, .65 - .06 * w.lv) * P.cd;
       const n = 1 + (w.lv >> 1);
       for (const base of [pl.face, pl.face + Math.PI]) {
         for (let i = 0; i < n; i++) {
-          const a = base + (i - (n - 1) / 2) * .2; 
-          shoot(a, 850, 6.5, wm('daggers') * (8 + 2.5 * w.lv), 1 + (w.lv >= 4), 1.8, '--player', { sides: 'blade', rot: a }); 
+          const a = base + (i - (n - 1) / 2) * .2;
+          shoot(a, 850, 6.5, wm('daggers') * (8 + 2.5 * w.lv), 1 + (w.lv >= 4), 1.8, '--player', { sides: 'blade', rot: a });
         }
       }
     } },
-  ricochet: { name: 'Ricochet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8 8-8"/><path d="M4 20l8-8 8 8"/></svg>', desc: 'Bouncing target disc.',
+  ricochet: { name: 'Ricochet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8 8-8"/><path d="M4 20l8-8 8 8"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.8, 2.2 - .2 * w.lv) * P.cd;
@@ -464,7 +458,7 @@ const WEAPONS = {
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       shoot(a, 500, 10, wm('ricochet') * (12 + 4 * w.lv), 3 + (w.lv >> 1), 2.5, '--player', { bounce: true, sides: 'ring', spin: 10 });
     } },
-  bombs: { name: 'Bombs', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3"/><path d="M19 3h2v2"/></svg>', desc: 'Drops cluster bombs.',
+  bombs: { name: 'Bombs', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3"/><path d="M19 3h2v2"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 2 - .2 * w.lv) * P.cd;
@@ -474,7 +468,7 @@ const WEAPONS = {
         blasts.push({ x: e ? e.x : pl.x + rnd(-120, 120), y: e ? e.y : pl.y + rnd(-120, 120), t: 0, fuse: .7, r: (42 + 7 * w.lv) * CFG.attack.size, dmg: wm('bombs') * (22 + 7 * w.lv), shape: 'urchin' });
       }
     } },
-  bolt: { name: 'Bolt', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6l4.5-4.5 11.5 11.5m-3.5 4.5l4-4M17 19l4-4"/></svg>', desc: 'Auto-targeting bar projectiles.',
+  bolt: { name: 'Bolt', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6l4.5-4.5 11.5 11.5m-3.5 4.5l4-4M17 19l4-4"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.3, 1 - .1 * w.lv) * P.cd;
@@ -485,14 +479,14 @@ const WEAPONS = {
         shoot(a, 480, 7, wm('bolt') * (7 + 2 * w.lv), 1 + (w.lv >= 4), 1.2, '--player', { sides: 'obelisk', rot: a });
       }
     } },
-  seekers: { name: 'Seekers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v3m0 12v3m-9-9h3m12 0h3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>', desc: 'Homing explosive missiles.',
+  seekers: { name: 'Seekers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v3m0 12v3m-9-9h3m12 0h3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.5, 1.7 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >> 1);
       for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers') * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'capsule', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', orientToVel: true });
     } },
-  laser: { name: 'Laser', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20"/><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3"/></svg>', desc: 'Instant piercing beam.',
+  laser: { name: 'Laser', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20"/><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 1.6 - .15 * w.lv) * P.cd;
@@ -510,7 +504,7 @@ const WEAPONS = {
         }
       });
     } },
-  chain: { name: 'Chain Lightning', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>', desc: 'Lightning leaps between targets.',
+  chain: { name: 'Chain Lightning', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       let tg = nearest(); if (!tg || Math.hypot(tg.x - pl.x, tg.y - pl.y) > 400) return;
@@ -524,7 +518,7 @@ const WEAPONS = {
       }
       zaps.push({ pts, life: .2, max: .2, col: '--player', jit: 1, width: 3 });
     } },
-  boomerang: { name: 'Boomerang', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20L12 4l8 16L12 15z"/></svg>', desc: 'Returning arc blade.',
+  boomerang: { name: 'Boomerang', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20L12 4l8 16L12 15z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.1, 2.5 - .2 * w.lv) * P.cd;
@@ -532,32 +526,32 @@ const WEAPONS = {
       const n = 1 + (w.lv >= 4) + (w.lv >= 6), a0 = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * .5;
-        const arcDir = (i % 2 === 0 ? 1 : -1) * (2.0 + w.lv * 0.1); 
-        const life = (Math.PI * 2) / Math.abs(arcDir) * 1.1; 
+        const arcDir = (i % 2 === 0 ? 1 : -1) * (2.0 + w.lv * 0.1);
+        const life = (Math.PI * 2) / Math.abs(arcDir) * 1.1;
         shoot(a, 400, 12, 7.5 + 2.5 * w.lv, 9999, life, '--player', { boom: 1, arcDir, a, sides: 'crescent', spin: 15 });
       }
     } },
-  vortex: { name: 'Vortex', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12c-3 0-5-2-5-5s2-5 5-5 5 2 5 5"/></svg>', desc: 'Pulls foes inward.',
+  vortex: { name: 'Vortex', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12c-3 0-5-2-5-5s2-5 5-5 5 2 5 5"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.5, 3.5 - .3 * w.lv) * P.cd;
       const tg = nearest();
       zones.push({ x: tg ? tg.x : pl.x, y: tg ? tg.y : pl.y, r: 80 + 15 * w.lv, life: 3.0, max: 3.0, tk: 0, dmg: wm('vortex') * (4 + 1.5 * w.lv), pull: 120, sides: 6, spin: 4 });
     } },
-  sentinel: { name: 'Sentinel', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="10" width="10" height="10" rx="2"/><path d="M12 4v6M9 4h6"/></svg>', desc: 'Deploys auto-turret.',
+  sentinel: { name: 'Sentinel', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="10" width="10" height="10" rx="2"/><path d="M12 4v6M9 4h6"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(2.0, 5.0 - .4 * w.lv) * P.cd;
       zones.push({ x: pl.x, y: pl.y, r: 12, life: 6.0 + w.lv, max: 6.0 + w.lv, turret: true, fireT: 0, dmg: wm('sentinel') * (6 + 2 * w.lv) });
     } },
-  gatling: { name: 'Gatling', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M4 8h16M4 16h16"/></svg>', desc: 'Rapid drop stream.',
+  gatling: { name: 'Gatling', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M4 8h16M4 16h16"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.08, .22 - .02 * w.lv) * P.cd;
       const tg = nearest(), a = (tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face) + rnd(-.15, .15);
       shoot(a, 900, 5, wm('gatling') * (5 + 1.5 * w.lv), 1, 1.0, '--player', { sides: 'drop', rot: a });
     } },
-  mortar: { name: 'Mortar', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M5 7l7-4 7 4v6l-7 4-7-4V7z"/></svg>', desc: 'Shrapnel bomb clusters.',
+  mortar: { name: 'Mortar', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M5 7l7-4 7 4v6l-7 4-7-4V7z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.3, 2.9 - .25 * w.lv) * P.cd;
@@ -571,7 +565,7 @@ const WEAPONS = {
         blasts.push({ x: tx, y: ty, t: -i * 0.08, fuse: 0.8, r: (18 + 3 * w.lv) * CFG.attack.size, dmg: wm('mortar') * (18 + 5 * w.lv), shape: 4, shrapnel: 4 + Math.floor(w.lv * 0.5), shrapnelDmg: wm('mortar') * (6 + 2 * w.lv) });
       }
     } },
-  charm: { name: 'Charm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.5-4 5.5-6 8-6s5.5 2 8 6c-2.5 4-5.5 6-8 6s-5.5-2-8-6z"/><path d="M4 12c3 1.5 5.5 2.2 8 2.2s5.0-.7 8-2.2"/></svg>', desc: 'Charms foes to fight for you.',
+  charm: { name: 'Charm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.5-4 5.5-6 8-6s5.5 2 8 6c-2.5 4-5.5 6-8 6s-5.5-2-8-6z"/><path d="M4 12c3 1.5 5.5 2.2 8 2.2s5.0-.7 8-2.2"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.2, 3.2 - .3 * w.lv) * P.cd;
@@ -581,14 +575,14 @@ const WEAPONS = {
         shoot(a, 160, 10, wm('charm') * (12 + 4 * w.lv), 1, 3.5, '--player', { charm: true, charmLv: w.lv, home: 3.5, sides: 'heart', spin: 1 });
       }
     } },
-  crossbow: { name: 'Crossbow', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', desc: 'Heavy armor-piercing bars.',
+  crossbow: { name: 'Crossbow', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.6, 1.5 - .14 * w.lv) * P.cd;
       const tg = nearest(), a = tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face;
       shoot(a, 950, 7, wm('crossbow') * (25 + 9 * w.lv), 3 + w.lv, 1.6, '--player', { sides: 'rocket', rot: a });
     } },
-  tidalwave: { name: 'Tidal Wave', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c4-4 8 4 12 0s8 4 12 0"/></svg>', desc: 'Pushback wave stream.',
+  tidalwave: { name: 'Tidal Wave', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c4-4 8 4 12 0s8 4 12 0"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 1.8 - .15 * w.lv) * P.cd;
@@ -600,7 +594,7 @@ const WEAPONS = {
         shoot(a, 320, 21 + 3 * w.lv, wm('tidalwave') * (10 + 3 * w.lv), 99, 1.4, '--player', { sides: 'crescent', rot: a, pushback: 180, hitOnce: true });
       }
     } },
-  comet: { name: 'Comet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M8 4l2 2M4 8l2 2"/></svg>', desc: 'Impact blast & shockwave.',
+  comet: { name: 'Comet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M8 4l2 2M4 8l2 2"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(5.2, 9.6 - .7 * w.lv) * P.cd;
@@ -611,7 +605,7 @@ const WEAPONS = {
       blasts.push({ x: target.x, y: target.y, t: 0, fuse: fuseTime, r: impactR, dmg: wm('comet') * (30 + 10 * w.lv), shape: 'decagon', kb: 400 });
       rings.push({ x: target.x, y: target.y, r: impactR, max: shockR, dmg: wm('comet') * (15 + 5 * w.lv), delay: fuseTime, hit: new Set() });
     } },
-  snowball: { name: 'Snowball', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v20M2 12h20"/></svg>', desc: 'Fires freezing spheres that slow foes.',
+  snowball: { name: 'Snowball', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v20M2 12h20"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(0.4, 0.9 - 0.07 * w.lv) * P.cd;
@@ -619,7 +613,7 @@ const WEAPONS = {
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       shoot(a, 420, 10 + w.lv, wm('snowball') * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 0, rot: a, slowOnHit: true, frostOnImpact: true });
     } },
-  shotgun: { name: 'Shotgun', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h18v2H3zM5 8h4v8H5z"/></svg>', desc: 'Fires a wide spread of short-range buckshot.',
+  shotgun: { name: 'Shotgun', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h18v2H3zM5 8h4v8H5z"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(0.7, 1.8 - 0.15 * w.lv) * P.cd;
@@ -630,7 +624,7 @@ const WEAPONS = {
         shoot(a, 600 + rnd(-50, 50), 4, wm('shotgun') * (8 + 2 * w.lv), 1, 0.45, '--player', { sides: 'diamond', rot: a });
       }
     } },
-  chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="6" rx="2"/><path d="M8 9V6M16 9V6"/></svg>', desc: 'Continuous close-range wandering shredder.',
+  chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="6" rx="2"/><path d="M8 9V6M16 9V6"/></svg>',
     tick(w, dt) {
       w.dir = (w.dir || rnd(0, TAU)) + (w.wSpeed || 0) * dt;
       w.wSpeed = Math.max(-3.5, Math.min(3.5, (w.wSpeed || 0) + rnd(-10, 10) * dt));
@@ -640,7 +634,7 @@ const WEAPONS = {
       const sweepAngle = w.dir + Math.sin(t * 18) * (sweepArc * 0.5);
       swing(sweepAngle, 70 + w.lv * 8, 0.4, wm('chainsaw') * (4 + 1.2 * w.lv), 80, '--player');
     } },
-  flamethrower: { name: 'Flamethrower', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v6M8 9h8M6 13h12M4 17h16"/></svg>', desc: 'Streams a continuous cone of fire.',
+  flamethrower: { name: 'Flamethrower', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v6M8 9h8M6 13h12M4 17h16"/></svg>',
     tick(w, dt) {
       w.sweep = (w.sweep || 0) + 3.2 * dt;
       if ((w.t -= dt) > 0) return;
@@ -653,18 +647,18 @@ const WEAPONS = {
 
 /* ============ PASSIVES ============ */
 const PASSIVES = {
-  hp:    { name: 'Vitality',  max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>', desc: '+25 HP & heal 25.',   fn() { P.maxHp += 25; pl.hp = Math.min(P.maxHp, pl.hp + 25); } },
-  spd:   { name: 'Swiftness', max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2l-4-5-3 1-3-4H4v8z"/><path d="M4 12h5"/><path d="M8 8l3 3"/></svg>', desc: '+10% speed.',          fn() { P.speed *= 1.1; } },
-  mag:   { name: 'Magnet',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7v4a8 8 0 0 0 16 0V7M4 7h4v4H4zm12 0h4v4h-4z"/></svg>', desc: '+50% pickup range.',        fn() { P.magnet *= 1.5; } },
-  dmg:   { name: 'Power',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5h-2v6h-2V7H9l3-5z"/><path d="M6 15l2 5h8l2-5"/><path d="M12 13v4M8 17h8"/></svg>', desc: '+15% damage.',              fn() { P.dmg += .15; } },
-  cd:    { name: 'Haste',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M12 2v3"/></svg>', desc: '+10% attack speed.',  fn() { P.cd *= .9; } },
-  regen: { name: 'Regen',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m-8-8h16"/></svg>', desc: '+0.5 HP/sec.', fn() { P.regen += .5; } },
-  dodge: { name: 'Dodge',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8L22 12L18 16M6 8L2 12L6 16M14 4L10 20"/></svg>', desc: '+6% dodge chance.', fn() { P.dodge += .06; } },
-  shield: { name: 'Armor',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', desc: '+10% damage reduction.', fn() { P.armor += .10; } }
+  hp:    { name: 'Vitality',  max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>', fn() { P.maxHp += 25; pl.hp = Math.min(P.maxHp, pl.hp + 25); } },
+  spd:   { name: 'Swiftness', max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2l-4-5-3 1-3-4H4v8z"/><path d="M4 12h5"/><path d="M8 8l3 3"/></svg>', fn() { P.speed *= 1.1; } },
+  mag:   { name: 'Magnet',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7v4a8 8 0 0 0 16 0V7M4 7h4v4H4zm12 0h4v4h-4z"/></svg>', fn() { P.magnet *= 1.5; } },
+  dmg:   { name: 'Power',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5h-2v6h-2V7H9l3-5z"/><path d="M6 15l2 5h8l2-5"/><path d="M12 13v4M8 17h8"/></svg>', fn() { P.dmg += .15; } },
+  cd:    { name: 'Haste',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M12 2v3"/></svg>', fn() { P.cd *= .9; } },
+  regen: { name: 'Regen',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m-8-8h16"/></svg>', fn() { P.regen += .5; } },
+  dodge: { name: 'Dodge',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8L22 12L18 16M6 8L2 12L6 16M14 4L10 20"/></svg>', fn() { P.dodge += .06; } },
+  shield: { name: 'Armor',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', fn() { P.armor += .10; } }
 };
 
 /* ============ COLOR PALETTE ============ */
-const COLOR_VARS = ['--bg','--obstacle','--fg','--player','--gem','--hp','--xp','--shot','--shot2','--shot3','--flash','--e1','--e2','--e3','--e4','--e5','--boss','--boss-dulled','--b1','--b2','--b3'];
+const COLOR_VARS = ['--bg','--obstacle','--fg','--player','--gem','--flash','--e1','--e2','--e3','--e4','--e5','--boss','--b1','--b2','--b3'];
 const C = {};
 function readColors() {
   const s = getComputedStyle(document.documentElement);
@@ -683,9 +677,6 @@ function applyPalette() {
   const hs = (off, s, l) => `hsl(${(base + off) % 360}, ${s}%, ${l}%)`;
   C['--player'] = hs(0, 80, 55);
   C['--gem']    = hs(0, 85, 65);
-  C['--shot']   = C['--player'];
-  C['--shot2']  = hs(0, 85, 70);
-  C['--shot3']  = hs(0, 75, 45);
   C['--e1']     = hs(175, 75, 55);
   C['--e2']     = hs(177, 70, 45);
   C['--e3']     = hs(180, 80, 65);
@@ -693,8 +684,7 @@ function applyPalette() {
   C['--e5']     = hs(185, 85, 35);
   C['--eshot']  = hs(140, 90, 50);
   C['--boss']   = hs(220, 90, 50);
-  C['--boss-dulled'] = hs(220, 45, 45);
-  
+
   C['--b1']     = hs(200, 85, 35);
   C['--b2']     = hs(200, 95, 65);
   C['--b3']     = hs(200, 75, 45);
@@ -708,7 +698,7 @@ function applyPalette() {
 }
 
 /* ============ STATE ============ */
-let W, H, dpr, state = 'menu', t = 0, kills = 0, acc = 0, nid = 0, nextBoss = 0, best = 0, opts = [], stick = null;
+let W, H, dpr, state = 'menu', t = 0, acc = 0, nid = 0, nextBoss = 0, best = 0, opts = [], stick = null;
 let eshots = [], finalSpawned = false, finalDead = false, split = null, otStart = null, score = 0, banner = null, hiScore = 0, bestSplit = 0, bossN = 0;
 let pl, P, enemies = [], projs = [], gems = [], parts = [], rings = [], orbs = [], blasts = [], zones = [], slashes = [], zaps = [], minesArr = [];
 let keysHeld = 0, activationsCompleted = 0, keyDrops = [], activations = [];
@@ -740,7 +730,7 @@ function chunkAt(i, j) {
   let s = (i * 374761393 + j * 668265263) | 0;
   const r = () => { s = (s + 0x6D2B79F5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
   c = [];
-  
+
   const placeRect = (w, h) => {
     let x = i * CHUNK + 10 + r() * (CHUNK - 20 - w);
     let y = j * CHUNK + 10 + r() * (CHUNK - 20 - h);
@@ -769,11 +759,11 @@ function chunkAt(i, j) {
   } else if (stg === 7) {
     for(let q=0, n=2+(r()*3|0); q<n; q++) placeRect(60+r()*40, 60+r()*40);
   } else if (stg === 8) {
-    if(r()<.6) { 
+    if(r()<.6) {
       let cx = i*CHUNK+CHUNK/2, cy = j*CHUNK+CHUNK/2;
-      if(Math.hypot(cx,cy) > 350) { 
-        c.push({x:cx-100, y:cy-25, w:200, h:50}); 
-        c.push({x:cx-25, y:cy-100, w:50, h:200}); 
+      if(Math.hypot(cx,cy) > 350) {
+        c.push({x:cx-100, y:cy-25, w:200, h:50});
+        c.push({x:cx-25, y:cy-100, w:50, h:200});
       }
     }
   } else if (stg === 9) {
@@ -830,7 +820,7 @@ function chunkAt(i, j) {
     }
   }
 
-  chunks.set(k, c); 
+  chunks.set(k, c);
   return c;
 }
 
@@ -894,7 +884,7 @@ function hurt(e, d) {
   e.hp -= d * P.dmg * CFG.attack.power; e.flash = .08;
   if (e.maxHp) e.r = Math.max(3, e.baseR * Math.sqrt(Math.max(0, e.hp) / e.maxHp));
   if (e.hp <= 0) {
-    e.dead = true; kills++; respawnTimer = CFG.spawn.respawnCd; if (e.type.final) onFinalBoss(e);
+    e.dead = true; respawnTimer = CFG.spawn.respawnCd; if (e.type.final) onFinalBoss(e);
     if (e.type.boss && !e.type.final && !finalDead) {
       keyDrops.push({ x: e.x, y: e.y, m: 0 });
       burst(e.x, e.y, '--gem', 12);
@@ -946,7 +936,7 @@ function spawn(T) {
   const a = (t >= CFG.spawn.flankFrom && pl.moving && Math.random() < CFG.spawn.flankBias) ? pl.face + rnd(-.9, .9) : rnd(0, TAU), d = Math.hypot(W, H) / 2 + 40;
   const hp = T.hp * (1 + t / 150);
   enemies.push({ id: nid++, type: T, x: pl.x + Math.cos(a) * d, y: pl.y + Math.sin(a) * d, r: T.r, baseR: T.r,
-    hp, maxHp: hp, spd: T.spd * CFG.enemySpeed * (1 + Math.min(.7, t / 300)) * rnd(.9, 1.1), kx: 0, ky: 0, rot: 0, flash: 0, oc: 0, wmCooldown: 0, dead: false,
+    hp, maxHp: hp, spd: T.spd * CFG.enemySpeed * (1 + Math.min(.7, t / 300)) * rnd(.9, 1.1), kx: 0, ky: 0, rot: 0, flash: 0, oc: 0, dead: false,
     tm: rnd(0, .8), off: 0, da: 0, ma: 0, sm: 1, dashState: 'rest' });
 }
 
@@ -1083,11 +1073,11 @@ function togglePause() {
 function start() {
   stageType = Math.floor(Math.random() * 17);
   chunks.clear(); grid.clear();
-  t = 0; kills = 0; acc = 0; nid = 0; nextBoss = CFG.spawn.bossEvery; respawnTimer = 0;
+  t = 0; acc = 0; nid = 0; nextBoss = CFG.spawn.bossEvery; respawnTimer = 0;
   eshots = []; finalSpawned = finalDead = false; split = otStart = banner = null; score = 0; bossN = 0;
   keysHeld = 0; activationsCompleted = 0; keyDrops = []; activations = [];
   enemies = []; projs = []; gems = []; parts = []; rings = []; orbs = []; blasts = []; zones = []; slashes = []; zaps = []; minesArr = [];
-  
+
   const pShape = ALL_SHAPES[Math.floor(Math.random() * ALL_SHAPES.length)];
   const enemyShapePool = ALL_SHAPES.filter(s => s !== pShape);
   const shuffledEnemyShapes = [...enemyShapePool].sort(() => Math.random() - 0.5);
@@ -1095,16 +1085,16 @@ function start() {
   for (const k in ENEMIES) {
     ENEMIES[k].sides = shuffledEnemyShapes[shapeIdx++ % shuffledEnemyShapes.length];
   }
-  
+
   pl = { x: 0, y: 0, hp: CFG.player.hp, xp: 0, level: 1, iv: 0, lv: {}, ws: {}, sides: pShape, face: 0, moving: false };
   P = { maxHp: CFG.player.hp, speed: CFG.player.speed, magnet: CFG.player.magnet, dmg: 1, cd: 1, regen: CFG.player.baseRegen, dodge: 0, armor: 0 };
-  
+
   applyPalette();
-  
+
   const allWeapons = Object.keys(WEAPONS);
   const startW = allWeapons[Math.floor(Math.random() * allWeapons.length)];
   pick(startW, 'w');
-  
+
   resetInputState();
   hide(); state = 'play';
 }
@@ -1116,12 +1106,12 @@ function update(dt) {
   if (banner) banner.t -= dt;
   let dx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
   let dy = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0);
-  
-  if (stick) { 
-    dx += (stick.x - W / 2); 
-    dy += (stick.y - H / 2); 
+
+  if (stick) {
+    dx += (stick.x - W / 2);
+    dy += (stick.y - H / 2);
   }
-  
+
   const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
   pl.moving = m > .1; if (pl.moving) pl.face = Math.atan2(dy, dx);
   pl.x += dx * P.speed * dt; pl.y += dy * P.speed * dt; collide(pl, pRad());
@@ -1168,16 +1158,16 @@ function update(dt) {
     }
     const a = Math.atan2(pl.y - e.y, pl.x - e.x), f = 1 - Math.min(1, 8 * dt);
     MOVES[e.type.move || 'chase'](e, a, dt);
-    
+
     if (e.slowTimer > 0) {
       e.slowTimer -= dt;
     }
     const currentSpeedMult = e.slowTimer > 0 ? 0.4 : 1.0;
-    
+
     e.x += (Math.cos(e.ma) * e.spd * e.sm * currentSpeedMult * otSpd + e.kx) * dt;
     e.y += (Math.sin(e.ma) * e.spd * e.sm * currentSpeedMult * otSpd + e.ky) * dt;
     if (!e.type.fly) collide(e, e.r);
-    e.kx *= f; e.ky *= f; e.flash -= dt; e.oc -= dt; e.wmCooldown -= dt;
+    e.kx *= f; e.ky *= f; e.flash -= dt; e.oc -= dt;
     e.rot = e.type.spin ? e.rot + e.type.spin * dt : e.ma;
   }
   for (let i = eshots.length - 1; i >= 0; i--) {
@@ -1250,7 +1240,7 @@ function update(dt) {
     }
     if (z.life <= 0) zones.splice(i, 1);
   }
-  
+
   for (let i = minesArr.length - 1; i >= 0; i--) {
     const m = minesArr[i];
     m.life -= dt;
@@ -1288,7 +1278,7 @@ function update(dt) {
           takePlayerDamage(eDmg(b.dmg));
         }
       }
-      
+
       if (b.shrapnel) {
         const shrapCount = b.shrapnel, offset = rnd(0, TAU);
         for (let k = 0; k < shrapCount; k++) {
@@ -1351,7 +1341,7 @@ function update(dt) {
           dead = true;
           return;
         }
-        
+
         let charmChance = 1.0;
         if (e.type && e.type.boss) {
           const lv = p.charmLv || 1;
@@ -1427,7 +1417,7 @@ function update(dt) {
           activationsCompleted++;
           burst(ob.x, ob.y, '--flash', 50);
           blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: ob.ringR * 1.25, dmg: 1200, shape: 'star8' });
-          
+
           if (activationsCompleted >= 5 && !finalSpawned) {
             finalSpawned = true;
             const finalPool = [ENEMIES.finalboss, ENEMIES.finalbossB, ENEMIES.finalbossC];
@@ -1480,127 +1470,63 @@ const MULTI = {
   bar: { parts: [rect(-1.2, -0.22, 1.2, 0.22)] }
 };
 
+/* Point-list shapes: [rotation offset, points scaled by radius]. QT = quarter turn so "up" faces the heading. */
+const QT = Math.PI / 2, PTS = {
+  rocket: [0, [[1.1,0],[.5,.35],[-.4,.35],[-.9,.75],[-.9,.35],[-.9,-.35],[-.9,-.75],[-.4,-.35],[.5,-.35]]],
+  quartz: [0, [[1.3,0],[.7,-.55],[-.7,-.55],[-1.3,0],[-.7,.55],[.7,.55]]],
+  pointer: [0, [[1.1,0],[-.3,-.7],[-.3,-.25],[-.95,-.25],[-.95,.25],[-.3,.25],[-.3,.7]]],
+  blade: [0, [[1.2,0],[.2,-.3],[-.8,-.25],[-.6,0],[-.8,.25],[.2,.3]]],
+  cross: [0, [[1,.35],[.35,.35],[.35,1],[-.35,1],[-.35,.35],[-1,.35],[-1,-.35],[-.35,-.35],[-.35,-1],[.35,-1],[.35,-.35],[1,-.35]]],
+  trapezoid: [QT, [[.5,-.8],[1,.8],[-1,.8],[-.5,-.8]]],
+  house: [QT, [[0,-1],[.85,-.1],[.7,.85],[-.7,.85],[-.85,-.1]]],
+  arrow: [0, [[1.1,0],[-.7,.7],[-.3,0],[-.7,-.7]]],
+  diamond: [QT, [[0,-1.25],[.75,0],[0,1.25],[-.75,0]]],
+  kite: [QT, [[0,-1.4],[.85,-.5],[0,1.5],[-.85,-.5]]],
+  skull: [QT, [[0,-.9],[.8,-.4],[.6,.4],[.3,.9],[-.3,.9],[-.6,.4],[-.8,-.4]]],
+  crown: [QT, [[-.9,.7],[-.9,-.6],[-.45,0],[0,-.9],[.45,0],[.9,-.6],[.9,.7]]],
+  gem: [QT, [[-.5,-.9],[.5,-.9],[1,-.2],[0,1.1],[-1,-.2]]],
+  stairs: [-Math.PI / 4, [[-.88,.82],[-.88,.38],[-.44,.38],[-.44,-.02],[0,-.02],[0,-.42],[.44,-.42],[.44,-.82],[.88,-.82],[.88,.82]]],
+  chevron: [QT, [[0,-.86],[.88,.06],[.88,.86],[0,-.06],[-.88,.86],[-.88,.06]]],
+  obelisk: [QT, [[0,-.96],[.48,-.56],[.48,.96],[-.48,.96],[-.48,-.56]]],
+  flask: [QT, [[-.24,-.82],[.24,-.82],[.24,-.18],[.88,.82],[-.88,.82],[-.24,-.18]]],
+  zigzag: [QT, [[-.92,-.08],[-.48,-.56],[0,-.08],[.48,-.56],[.92,-.08],[.92,.56],[.48,.08],[0,.56],[-.48,.08],[-.92,.56]]],
+  bolt: [QT, [[.16,-.92],[-.64,.12],[-.12,.12],[-.28,.92],[.64,-.2],[.1,-.2]]],
+  hourglass: [0, [[-.75,-.95],[.75,-.95],[0,0],[.75,.95],[-.75,.95],[0,0]]],
+  fish: [0, [[1.1,0],[.3,-.55],[-.4,-.3],[-.95,-.75],[-.7,0],[-.95,.75],[-.4,.3],[.3,.55]]],
+  candy: [0, [[-.6,-1],[.6,-1],[.2,-.5],[.6,0],[.2,.5],[.6,1],[-.6,1],[-.2,.5],[-.6,0],[-.2,-.5]]],
+  shield: [QT, [[0,-1],[.85,-.85],[.85,0],[0,1.1],[-.85,0],[-.85,-.85]]],
+};
+/* Spiked shapes: [spike count, outer radius, inner radius] */
+const STARS = {star: [5, 1, .42], star4: [4, 1.15, .3], star6: [6, 1, .5], star8: [8, 1.1, .4], urchin: [12, 1.15, .5], gear: [8, 1.1, .7]};
+
 function polyPath(x, y, r, n, rot, c = ctx) {
   c.beginPath();
-  if (!n || n === 'circle') {
+  if (!n) {
     c.arc(x, y, r, 0, TAU);
-  } else if (n === 'rocket') {
-    const pts = [[r * 1.1, 0], [r * 0.5, r * 0.35], [-r * 0.4, r * 0.35], [-r * 0.9, r * 0.75], [-r * 0.9, r * 0.35], [-r * 0.9, -r * 0.35], [-r * 0.9, -r * 0.75], [-r * 0.4, -r * 0.35], [r * 0.5, -r * 0.35]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
+  } else if (PTS[n]) {
+    tracePts(c, x, y, r, rot + PTS[n][0], PTS[n][1]);
+  } else if (STARS[n]) {
+    const [k, hi, lo] = STARS[n];
+    for (let i = 0; i < k * 2; i++) {
+      const a = rot + i * Math.PI / k, sr = r * (i % 2 ? lo : hi), px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
     c.closePath();
-  } else if (n === 'quartz') {
-    const pts = [[r * 1.3, 0], [r * 0.7, -r * 0.55], [-r * 0.7, -r * 0.55], [-r * 1.3, 0], [-r * 0.7, r * 0.55], [r * 0.7, r * 0.55]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'pointer') {
-    const pts = [[r * 1.1, 0], [-r * 0.3, -r * 0.7], [-r * 0.3, -r * 0.25], [-r * 0.95, -r * 0.25], [-r * 0.95, r * 0.25], [-r * 0.3, r * 0.25], [-r * 0.3, r * 0.7]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
+  } else if (typeof n === 'number' || n === 'decagon') {
+    const k = n === 'decagon' ? 10 : n;
+    for (let i = 0; i < k; i++) {
+      const a = rot + i * TAU / k, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
     c.closePath();
   } else if (n === 'fan') {
     const startA = rot - Math.PI / 3, endA = rot + Math.PI / 3;
     c.moveTo(x, y);
     c.arc(x, y, r * 1.15, startA, endA);
     c.closePath();
-  } else if (n === 'flame') {
-    for (let i = 0; i <= 16; i++) {
-      const a = rot + (i / 16 - 0.5) * 0.8;
-      const sr = r * (0.8 + 0.4 * Math.random());
-      const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (typeof n === 'number') {
-    for (let i = 0; i < n; i++) {
-      const a = rot + i * TAU / n, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
   } else if (n === 'ring') {
     c.arc(x, y, r, 0, TAU, false);
     c.arc(x, y, r * 0.5, 0, TAU, true);
-  } else if (n === 'blade') {
-    const pts = [[r * 1.2, 0], [r * 0.2, -r * 0.3], [-r * 0.8, -r * 0.25], [-r * 0.6, 0], [-r * 0.8, r * 0.25], [r * 0.2, r * 0.3]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'star') {
-    for (let i = 0; i < 10; i++) {
-      const a = rot + i * Math.PI / 5, sr = (i % 2 === 0) ? r : r * 0.42;
-      const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (n === 'star4') {
-    for (let i = 0; i < 8; i++) {
-      const a = rot + i * Math.PI / 4, sr = (i % 2 === 0) ? r * 1.15 : r * 0.3;
-      const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (n === 'star6') {
-    for (let i = 0; i < 12; i++) {
-      const a = rot + i * Math.PI / 6, sr = (i % 2 === 0) ? r : r * 0.5;
-      const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (n === 'star8') {
-    for (let i = 0; i < 16; i++) {
-      const a = rot + i * Math.PI / 8, sr = (i % 2 === 0) ? r * 1.1 : r * 0.4;
-      const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (n === 'cross') {
-    const w = r * 0.35;
-    const pts = [[r, w], [w, w], [w, r], [-w, r], [-w, w], [-r, w], [-r, -w], [-w, -w], [-w, -r], [w, -r], [w, -w], [r, -w]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'trapezoid') {
-    const rCW = rot + Math.PI / 2;
-    const pts = [[r * 0.5, -r * 0.8], [r, r * 0.8], [-r, r * 0.8], [-r * 0.5, -r * 0.8]];
-    const cos = Math.cos(rCW), sin = Math.sin(rCW);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'house') {
-    const rCW = rot + Math.PI / 2;
-    const pts = [[0, -r], [r * 0.85, -r * 0.1], [r * 0.7, r * 0.85], [-r * 0.7, r * 0.85], [-r * 0.85, -r * 0.1]];
-    const cos = Math.cos(rCW), sin = Math.sin(rCW);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'arrow') {
-    const pts = [[r * 1.1, 0], [-r * 0.7, r * 0.7], [-r * 0.3, 0], [-r * 0.7, -r * 0.7]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
   } else if (n === 'ghost') {
     const rCW = rot + Math.PI / 2;
     const cos = Math.cos(rCW), sin = Math.sin(rCW);
@@ -1610,15 +1536,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     c.bezierCurveTo(c1x, c1y, c2x, c2y, p1x, p1y);
     const skirt = [[r * 0.8, r * 0.8], [r * 0.4, r * 0.4], [0, r * 0.8], [-r * 0.4, r * 0.4], [-r * 0.8, r * 0.8]];
     skirt.forEach(([px, py]) => { const [rx, ry] = tr(px, py); c.lineTo(rx, ry); });
-    c.closePath();
-  } else if (n === 'diamond') {
-    const rotCW = rot + Math.PI / 2;
-    const pts = [[0, -r * 1.25], [r * 0.75, 0], [0, r * 1.25], [-r * 0.75, 0]];
-    const cos = Math.cos(rotCW), sin = Math.sin(rotCW);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
     c.closePath();
   } else if (n === 'half_moon') {
     const off = 4 * r / (3 * Math.PI);
@@ -1648,15 +1565,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
       i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
     }
     c.closePath();
-  } else if (n === 'shield') {
-    const rotCW = rot + Math.PI / 2;
-    const pts = [[0, -r], [r * 0.85, -r * 0.85], [r * 0.85, 0], [0, r * 1.1], [-r * 0.85, 0], [-r * 0.85, -r * 0.85]];
-    const cos = Math.cos(rotCW), sin = Math.sin(rotCW);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
   } else if (n === 'drop') {
     const effectiveRot = rot - Math.PI / 2;
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -1673,29 +1581,10 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     const [c7x, c7y] = tr(-32 * s, -8 * s), [c8x, c8y] = tr(-8 * s, -28 * s);
     c.bezierCurveTo(c7x, c7y, c8x, c8y, p0x, p0y);
     c.closePath();
-  } else if (n === 'hourglass') {
-    const pts = [[-r * 0.75, -r * 0.95], [r * 0.75, -r * 0.95], [0, 0], [r * 0.75, r * 0.95], [-r * 0.75, r * 0.95], [0, 0]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
   } else if (n === 'clover') {
     const cos = Math.cos(rot), sin = Math.sin(rot);
     for (let i = 0; i <= 48; i++) {
       const a = (i / 48) * TAU, cr = r * (0.6 + 0.4 * Math.abs(Math.sin(2 * a))), px = cr * Math.cos(a), py = cr * Math.sin(a);
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    }
-    c.closePath();
-  } else if (n === 'gear') {
-    const teeth = 8;
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    for (let i = 0; i < teeth * 2; i++) {
-      const a = i * Math.PI / teeth;
-      const gr = (i % 2 === 0) ? r * 1.1 : r * 0.7;
-      const px = gr * Math.cos(a), py = gr * Math.sin(a);
       const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
       i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
     }
@@ -1773,88 +1662,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
       i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
     }
     c.closePath();
-  } else if (n === 'decagon') {
-    for (let i = 0; i < 10; i++) {
-      const a = rot + i * TAU / 10, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (n === 'pinwheel') {
-    const blades = 4;
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    for (let i = 0; i < blades; i++) {
-      const a = i * (TAU / blades);
-      const b = a + TAU / (blades * 2);
-      const px1 = r * Math.cos(a), py1 = r * Math.sin(a);
-      const px2 = (r * 0.3) * Math.cos(b), py2 = (r * 0.3) * Math.sin(b);
-      const rx1 = x + px1 * cos - py1 * sin, ry1 = y + px1 * sin + py1 * cos;
-      const rx2 = x + px2 * cos - py2 * sin, ry2 = y + px2 * sin + py2 * cos;
-      i ? c.lineTo(rx1, ry1) : c.moveTo(rx1, ry1);
-      c.lineTo(rx2, ry2);
-    }
-    c.closePath();
-  } else if (n === 'kite') {
-    const pts = [[0, -r * 1.4], [r * 0.85, -r * 0.5], [0, r * 1.5], [-r * 0.85, -r * 0.5]];
-    const cos = Math.cos(rot + Math.PI / 2), sin = Math.sin(rot + Math.PI / 2);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'skull') {
-    const rotCW = rot + Math.PI / 2;
-    const cos = Math.cos(rotCW), sin = Math.sin(rotCW);
-    const pts = [[0, -r * 0.9], [r * 0.8, -r * 0.4], [r * 0.6, r * 0.4], [r * 0.3, r * 0.9], [-r * 0.3, r * 0.9], [-r * 0.6, r * 0.4], [-r * 0.8, -r * 0.4]];
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'crown') {
-    const rotCW = rot + Math.PI / 2;
-    const pts = [[-r * 0.9, r * 0.7], [-r * 0.9, -r * 0.6], [-r * 0.45, 0], [0, -r * 0.9], [r * 0.45, 0], [r * 0.9, -r * 0.6], [r * 0.9, r * 0.7]];
-    const cos = Math.cos(rotCW), sin = Math.sin(rotCW);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'gem') {
-    const rotCW = rot + Math.PI / 2;
-    const pts = [[-r * 0.5, -r * 0.9], [r * 0.5, -r * 0.9], [r, -r * 0.2], [0, r * 1.1], [-r, -r * 0.2]];
-    const cos = Math.cos(rotCW), sin = Math.sin(rotCW);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'stairs') {
-    const effectiveRot = rot - Math.PI / 4;
-    const pts = [[-0.88, 0.82], [-0.88, 0.38], [-0.44, 0.38], [-0.44, -0.02], [0, -0.02], [0, -0.42], [0.44, -0.42], [0.44, -0.82], [0.88, -0.82], [0.88, 0.82]];
-    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'chevron') {
-    const effectiveRot = rot + Math.PI / 2;
-    const pts = [[0, -0.86], [0.88, 0.06], [0.88, 0.86], [0, -0.06], [-0.88, 0.86], [-0.88, 0.06]];
-    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'obelisk') {
-    const effectiveRot = rot + Math.PI / 2;
-    const pts = [[0, -0.96], [0.48, -0.56], [0.48, 0.96], [-0.48, 0.96], [-0.48, -0.56]];
-    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
   } else if (n === 'lattice') {
     const rects = [
       [-0.9, -0.9, 0.6, 0.6],
@@ -1870,15 +1677,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
         const vx = x + px * r * cos - py * r * sin, vy = y + px * r * sin + py * r * cos;
         i ? c.lineTo(vx, vy) : c.moveTo(vx, vy);
       });
-    });
-    c.closePath();
-  } else if (n === 'flask') {
-    const effectiveRot = rot + Math.PI / 2;
-    const pts = [[-0.24, -0.82], [0.24, -0.82], [0.24, -0.18], [0.88, 0.82], [-0.88, 0.82], [-0.24, -0.18]];
-    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
     });
     c.closePath();
   } else if (n === 'magnet') {
@@ -1929,31 +1727,9 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     const [c3x, c3y] = tr(40 * s, 10 * s), [c4x, c4y] = tr(10 * s, 40 * s);
     c.bezierCurveTo(c3x, c3y, c4x, c4y, p0x, p0y);
     c.closePath();
-  } else if (n === 'zigzag') {
-    const effectiveRot = rot + Math.PI / 2;
-    const pts = [[-0.92, -0.08], [-0.48, -0.56], [0, -0.08], [0.48, -0.56], [0.92, -0.08], [0.92, 0.56], [0.48, 0.08], [0, 0.56], [-0.48, 0.08], [-0.92, 0.56]];
-    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'bolt') {
-    const effectiveRot = rot + Math.PI / 2;
-    const pts = [[0.16, -0.92], [-0.64, 0.12], [-0.12, 0.12], [-0.28, 0.92], [0.64, -0.2], [0.1, -0.2]];
-    const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * r * cos - py * r * sin, ry = y + px * r * sin + py * r * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
   } else if (MULTI[n]) {
     const m = MULTI[n], cs = Math.cos(rot), sn = Math.sin(rot);
     for (const pts of m.parts) tracePts(c, x, y, r, rot, pts);
-    for (const [px, py, pr] of m.discs || []) {
-      const dx = x + (px * cs - py * sn) * r, dy = y + (px * sn + py * cs) * r;
-      c.moveTo(dx + pr * r, dy); c.arc(dx, dy, pr * r, 0, TAU, false);
-    }
     for (const [px, py, pr] of m.holes || []) {
       const dx = x + (px * cs - py * sn) * r, dy = y + (px * sn + py * cs) * r;
       c.moveTo(dx + pr * r, dy); c.arc(dx, dy, pr * r, 0, TAU, true);
@@ -1974,31 +1750,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
       c.arc(cx, cy, cr, 0, TAU, false);
     }
     c.closePath();
-  } else if (n === 'urchin') {
-    const spikes = 12;
-    for (let i = 0; i < spikes * 2; i++) {
-      const a = rot + i * Math.PI / spikes;
-      const sr = (i % 2 === 0) ? r * 1.15 : r * 0.5;
-      const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    }
-    c.closePath();
-  } else if (n === 'candy') {
-    const pts = [[-r * 0.6, -r], [r * 0.6, -r], [r * 0.2, -r * 0.5], [r * 0.6, 0], [r * 0.2, r * 0.5], [r * 0.6, r], [-r * 0.6, r], [-r * 0.2, r * 0.5], [-r * 0.6, 0], [-r * 0.2, -r * 0.5]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
-  } else if (n === 'fish') {
-    const pts = [[r * 1.1, 0], [r * 0.3, -r * 0.55], [-r * 0.4, -r * 0.3], [-r * 0.95, -r * 0.75], [-r * 0.7, 0], [-r * 0.95, r * 0.75], [-r * 0.4, r * 0.3], [r * 0.3, r * 0.55]];
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(([px, py], i) => {
-      const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
-      i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    });
-    c.closePath();
   } else if (n === 'egg') {
     const rotCCW = rot - Math.PI / 2;
     const cos = Math.cos(rotCCW), sin = Math.sin(rotCCW);
@@ -2006,13 +1757,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
       const a = (i / 36) * TAU, px = r * 0.75 * Math.cos(a), py = r * (0.95 + 0.25 * Math.sin(a)) * Math.sin(a);
       const rx = x + px * cos - py * sin, ry = y + px * sin + py * cos;
       i ? c.lineTo(rx, ry) : c.moveTo(rx, ry);
-    }
-    c.closePath();
-  } else {
-    const numSides = (typeof n === 'number' && n > 0) ? n : 5;
-    for (let i = 0; i < numSides; i++) {
-      const a = rot + i * TAU / numSides, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
     }
     c.closePath();
   }
@@ -2030,7 +1774,7 @@ function draw() {
   const cx = Math.round(pl.x - W / 2), cy = Math.round(pl.y - H / 2);
 
   ctx.save(); ctx.translate(-cx, -cy);
-  
+
   ctx.fillStyle = C['--obstacle'];
   for (let i = Math.floor(cx / CHUNK); i <= Math.floor((cx + W) / CHUNK); i++) {
     for (let j = Math.floor(cy / CHUNK); j <= Math.floor((cy + H) / CHUNK); j++) {
@@ -2043,10 +1787,10 @@ function draw() {
       }
     }
   }
-  
+
   for (const z of zones) {
     if (z.turret) {
-      ctx.fillStyle = finalDead ? getRainbow(z.x + z.y) : C['--player']; 
+      ctx.fillStyle = finalDead ? getRainbow(z.x + z.y) : C['--player'];
       poly(z.x, z.y, z.r, 5, t * 2);
     } else {
       ctx.globalAlpha = Math.min(.55, z.life / z.max);
@@ -2098,7 +1842,7 @@ function draw() {
       ctx.stroke();
 
       const rotAngle = -Math.PI / 2 + (ob.charge / ob.maxCharge) * (TAU * 3);
-      
+
       /* Fill pulsating or solid non-pulsating depending on charge transition state */
       const alphaVal = ob.currentFillAlpha !== undefined ? ob.currentFillAlpha : (inside ? 1 : (0.5 + 0.5 * Math.sin(t*3)));
       ctx.fillStyle = `rgba(255, 255, 255, ${alphaVal.toFixed(3)})`;
@@ -2166,28 +1910,28 @@ function draw() {
       ctx.globalAlpha = 1;
     }
   }
-  for (const s of slashes) { 
-    ctx.globalAlpha = s.life / s.max * .6; 
-    ctx.fillStyle = finalDead ? getRainbow(s.a * 180 / Math.PI) : C['--player']; 
-    ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.arc(pl.x, pl.y, s.range, s.a - s.arc / 2, s.a + s.arc / 2); ctx.closePath(); ctx.fill(); 
+  for (const s of slashes) {
+    ctx.globalAlpha = s.life / s.max * .6;
+    ctx.fillStyle = finalDead ? getRainbow(s.a * 180 / Math.PI) : C['--player'];
+    ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.arc(pl.x, pl.y, s.range, s.a - s.arc / 2, s.a + s.arc / 2); ctx.closePath(); ctx.fill();
   }
-  
-  for (const z of zaps) { 
-    ctx.globalAlpha = z.life / (z.max || .2); 
-    ctx.strokeStyle = finalDead ? getRainbow(t * 400) : C['--player']; 
-    ctx.lineWidth = z.width || 3; 
-    ctx.beginPath(); z.pts.forEach(([x, y], i) => i ? ctx.lineTo(x + (z.jit ? rnd(-6, 6) : 0), y + (z.jit ? rnd(-6, 6) : 0)) : ctx.moveTo(x, y)); ctx.stroke(); 
+
+  for (const z of zaps) {
+    ctx.globalAlpha = z.life / (z.max || .2);
+    ctx.strokeStyle = finalDead ? getRainbow(t * 400) : C['--player'];
+    ctx.lineWidth = z.width || 3;
+    ctx.beginPath(); z.pts.forEach(([x, y], i) => i ? ctx.lineTo(x + (z.jit ? rnd(-6, 6) : 0), y + (z.jit ? rnd(-6, 6) : 0)) : ctx.moveTo(x, y)); ctx.stroke();
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 3;
-  
-  ctx.fillStyle = finalDead ? getRainbow(160) : C['--player']; 
+
+  ctx.fillStyle = finalDead ? getRainbow(160) : C['--player'];
   for (const m of minesArr) poly(m.x, m.y, 8, 'gear', t * 3);
-  
+
   for (const o of orbs) {
     ctx.fillStyle = finalDead ? getRainbow(Math.atan2(o.y - pl.y, o.x - pl.x) * 180 / Math.PI + 90) : C['--player'];
     poly(o.x, o.y, o.r, 0);
   }
-  
+
   for (const g of rings) {
     if (g.delay && g.delay > 0) continue;
     ctx.strokeStyle = finalDead ? getRainbow(g.r * 4) : C['--player'];
@@ -2197,13 +1941,13 @@ function draw() {
     ctx.arc(g.x, g.y, g.r, 0, TAU);
     ctx.stroke();
   }
-  
+
   if (pl.ws.aura) {
-    ctx.globalAlpha = 0.2; 
+    ctx.globalAlpha = 0.2;
     ctx.fillStyle = finalDead ? getRainbow(120, 100, 60) : C['--player'];
     poly(pl.x, pl.y, 65 + 15 * pl.ws.aura.lv, 0);
   }
-  
+
   if (pl.ws.windmill) {
     const wm = pl.ws.windmill;
     const n = 3, R = 55 + 7.5 * wm.lv, bw = 12 + 2 * wm.lv;
@@ -2233,7 +1977,7 @@ function draw() {
     const r = 120 + 20 * wb.lv;
     const ballR = 16 + 3 * wb.lv;
     const mx = pl.x + Math.cos(wb.a) * r, my = pl.y + Math.sin(wb.a) * r;
-    
+
     ctx.strokeStyle = finalDead ? getRainbow(200) : C['--fg'];
     ctx.lineWidth = 3;
     ctx.setLineDash([6, 4]);
@@ -2242,7 +1986,7 @@ function draw() {
     ctx.lineTo(mx, my);
     ctx.stroke();
     ctx.setLineDash([]);
-    
+
     ctx.fillStyle = finalDead ? getRainbow(240) : C['--player'];
     ctx.strokeStyle = finalDead ? '#ffffff' : C['--fg'];
     ctx.lineWidth = 2;
@@ -2251,20 +1995,20 @@ function draw() {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  
+
   ctx.fillStyle = C['--eshot']; for (const s of eshots) poly(s.x, s.y, s.r, 0);
-  for (const p of parts) { 
-    ctx.globalAlpha = Math.max(0, p.life * 2.5); 
+  for (const p of parts) {
+    ctx.globalAlpha = Math.max(0, p.life * 2.5);
     if (p.col === 'rainbow') {
       ctx.fillStyle = getRainbow(p.x + p.y + p.life * 100);
     } else {
-      ctx.fillStyle = (finalDead && p.col !== '--flash' && p.col !== '--boss') ? getRainbow(p.x + p.y) : C[p.col]; 
+      ctx.fillStyle = (finalDead && p.col !== '--flash' && p.col !== '--boss') ? getRainbow(p.x + p.y) : C[p.col];
     }
-    poly(p.x, p.y, 2.5, 0); 
+    poly(p.x, p.y, 2.5, 0);
   }
 
   ctx.globalAlpha = pl.iv > 0 && ((t * 20) | 0) % 2 ? .4 : 1;
-  ctx.fillStyle = finalDead ? getRainbow(0, 100, 65) : C['--player']; 
+  ctx.fillStyle = finalDead ? getRainbow(0, 100, 65) : C['--player'];
   poly(pl.x, pl.y, pRad(), pl.sides, pl.face);
   ctx.globalAlpha = 1;
   ctx.restore();
@@ -2278,7 +2022,7 @@ function draw() {
       const margin = 40;
       const edgeX = Math.max(margin, Math.min(W - margin, W / 2 + Math.cos(angle) * (W / 2 - margin)));
       const edgeY = Math.max(margin, Math.min(H - margin, H / 2 + Math.sin(angle) * (H / 2 - margin)));
-      
+
       const pulse = 1 + 0.15 * Math.sin(t * 8);
       ctx.save();
       ctx.fillStyle = C['--boss'];
@@ -2288,7 +2032,7 @@ function draw() {
       ctx.arc(edgeX, edgeY, 20 * pulse, 0, TAU);
       ctx.fill();
       ctx.stroke();
-      
+
       ctx.fillStyle = '#ffffff';
       polyPath(edgeX, edgeY, 10 * pulse, finalBossObj.type.sides, t * 2);
       ctx.fill();
@@ -2309,9 +2053,9 @@ function draw() {
     ctx.fillStyle = C['--gem'];
   }
   ctx.fillRect(0, 0, W * (finalDead ? 1 : Math.min(1, pl.xp / need())), 8);
-  
+
   ctx.fillStyle = C['--fg']; ctx.font = '600 14px system-ui,sans-serif'; ctx.textBaseline = 'top';
-  ctx.textAlign = 'left'; 
+  ctx.textAlign = 'left';
   ctx.fillText('LV ' + pl.level, 12, 16);
   ctx.fillText('HP  ' + Math.ceil(Math.max(0, pl.hp)) + '/' + P.maxHp, 12, 36);
   ctx.fillText('TIME  ' + fmt(t) + (split !== null ? '  (split ' + fmt(split) + ')' : ''), 12, 56);
@@ -2338,8 +2082,6 @@ function draw() {
     ctx.textAlign = 'center';
     ctx.font = '700 32px system-ui,sans-serif';
     ctx.fillText(banner.text, W / 2, H * .2);
-    ctx.font = '600 16px system-ui,sans-serif';
-    ctx.fillText(banner.sub || '', W / 2, H * .2 + 42);
     ctx.globalAlpha = 1;
   }
 }
@@ -2376,10 +2118,9 @@ const endStick = e => { if (stick && e.pointerId === stick.id) stick = null; };
 cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick);
 ov.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.i !== undefined) choose(+b.dataset.i); 
-  else if (b.dataset.act === 'restart') start();
-  else if (b.dataset.act === 'start') start();
-  else if (b.dataset.act === 'resume') togglePause(); 
+  if (b.dataset.i !== undefined) choose(+b.dataset.i);
+  else if (b.dataset.act === 'restart' || b.dataset.act === 'start') start();
+  else if (b.dataset.act === 'resume') togglePause();
   else if (b.dataset.act === 'pause-main') showPauseMenu();
   else if (b.dataset.act === 'confirm-restart') showConfirm('restart', 'Restart Game?');
   else if (b.dataset.act === 'confirm-menu') showConfirm('menu', 'Exit to Main Menu?');
