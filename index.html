@@ -172,7 +172,7 @@ const CFG = {
   wmul:  { aura: .56, bombs: .8, vortex: .85, scythe: .85, mines: .9, slimetrail: .93,
            chain: 5.5, sentinel: 3, ricochet: 5, laser: 4.4, whirlwind: 4.2, shards: 3.9, needles: 3, bolt: 1.5, mace: 2.3,
            gatling: 0.85, axe: 1.3, mortar: 3.0, charm: 2.0, crossbow: 5.0, tidalwave: 2.2, comet: 3.5,
-           snowball: 2.2, shotgun: 3.2, chainsaw: 2.5, flamethrower: 1.8 },
+           snowball: 2.2, shotgun: 3.2, chainsaw: 2.5, flamethrower: 1.8, flare: 3.5 },
 };
 const wm = k => CFG.wmul[k] ?? 1;
 const slv = () => pl ? pl.level : 1;
@@ -300,7 +300,8 @@ function eShot(e, a, spd, d, life) { eshots.push({ x: e.x, y: e.y, vx: Math.cos(
 const WEAPONS = {
   windmill: { name: 'Windmill', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L12 2M12 12L20 17M12 12L4 17"/><path d="M12 2L16 6M20 17L16 21M4 17L8 13"/></svg>',
     tick(w, dt) {
-      w.a = (w.a || 0) + dt * (3.2 + 0.35 * w.lv);
+      // Haste affects rotational speed
+      w.a = (w.a || 0) + (dt / P.cd) * (3.2 + 0.35 * w.lv);
       const n = 3, R = 55 + 7.5 * w.lv, bw = 12 + 2 * w.lv;
       if ((w.t = (w.t || 0) - dt) <= 0) {
         w.t = 0.12 * P.cd;
@@ -366,7 +367,8 @@ const WEAPONS = {
     } },
   orbit: { name: 'Orbit', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="21" cy="12" r="2" fill="currentColor"/></svg>',
     tick(w, dt) {
-      w.a = (w.a || 0) - dt * (4.4 + .4 * w.lv);
+      // Haste affects rotational speed
+      w.a = (w.a || 0) - (dt / P.cd) * (4.4 + .4 * w.lv);
       const n = 1 + Math.ceil(w.lv / 2), R = 72 + 6 * w.lv, OR = 9 * CFG.attack.size;
       for (let i = 0; i < n; i++) {
         const a = w.a + i * TAU / n, x = pl.x + Math.cos(a) * R, y = pl.y + Math.sin(a) * R;
@@ -382,7 +384,8 @@ const WEAPONS = {
     } },
   mace: { name: 'Mace', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M12 11v8"/><circle cx="12" cy="19" r="2"/></svg>',
     tick(w, dt) {
-      w.a = (w.a || 0) + dt * (1.8 + 0.25 * w.lv);
+      // Haste affects rotational speed
+      w.a = (w.a || 0) + (dt / P.cd) * (1.8 + 0.25 * w.lv);
       const r = 120 + 20 * w.lv;
       const ballR = 16 + 3 * w.lv;
       const mx = pl.x + Math.cos(w.a) * r, my = pl.y + Math.sin(w.a) * r;
@@ -415,7 +418,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.0, 2.5 - .2 * w.lv) * P.cd;
       const a = rnd(0, TAU);
-      shoot(a, 120, 42, wm('whirlwind') * (18 + 5 * w.lv), 99, 2.5, '--player', { sides: 6, spin: 8, wander: 3, alpha: 0.55 });
+      shoot(a, 120, 42, wm('whirlwind') * (18 + 5 * w.lv), 99, 2.5, '--player', { sides: 6, spin: 8 / P.cd, wander: 3, alpha: 0.55 });
     } },
   shards: { name: 'Shards', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>',
     tick(w, dt) {
@@ -436,7 +439,8 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 1.6 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >= 3) + (w.lv >= 5);
-      for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 11, wm('axe') * (14 + 5 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'kite', spin: 12 });
+      // Significantly increased damage for Axe
+      for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 12, wm('axe') * (30 + 10 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'kite', spin: 12 });
     } },
   daggers: { name: 'Daggers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18L18 6"/><path d="M14 6l4 0l0 4"/><path d="M6 14l0 4l4 0"/></svg>',
     tick(w, dt) {
@@ -450,13 +454,15 @@ const WEAPONS = {
         }
       }
     } },
-  ricochet: { name: 'Ricochet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8 8-8"/><path d="M4 20l8-8 8 8"/></svg>',
+  ricochet: { name: 'Chakram', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8 8-8"/><path d="M4 20l8-8 8 8"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.8, 2.2 - .2 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
-      shoot(a, 500, 10, wm('ricochet') * (12 + 4 * w.lv), 3 + (w.lv >> 1), 2.5, '--player', { bounce: true, sides: 'ring', spin: 10 });
+      // Reflects more times as level increases
+      const reflections = 3 + w.lv * 2;
+      shoot(a, 520, 11, wm('ricochet') * (13 + 4.5 * w.lv), reflections, 3.2, '--player', { bounce: true, sides: 'ring', spin: 12 / P.cd });
     } },
   bombs: { name: 'Bombs', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3"/><path d="M19 3h2v2"/></svg>',
     tick(w, dt) {
@@ -523,7 +529,9 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.1, 2.5 - .2 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
-      const n = 1 + (w.lv >= 4) + (w.lv >= 6), a0 = Math.atan2(tg.y - pl.y, tg.x - pl.x);
+      // Increased base count (2), with additional boomerangs at levels 3, 5, and 7
+      const n = 2 + (w.lv >= 3) + (w.lv >= 5) + (w.lv >= 7);
+      const a0 = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * .5;
         const arcDir = (i % 2 === 0 ? 1 : -1) * (2.0 + w.lv * 0.1);
@@ -611,7 +619,8 @@ const WEAPONS = {
       w.t = Math.max(0.4, 0.9 - 0.07 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
-      shoot(a, 420, 10 + w.lv, wm('snowball') * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 0, rot: a, slowOnHit: true, frostOnImpact: true });
+      // Decreased flying speed (260 down from 420)
+      shoot(a, 260, 10 + w.lv, wm('snowball') * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 0, rot: a, slowOnHit: true, frostOnImpact: true });
     } },
   shotgun: { name: 'Shotgun', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h18v2H3zM5 8h4v8H5z"/></svg>',
     tick(w, dt) {
@@ -626,7 +635,8 @@ const WEAPONS = {
     } },
   chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="6" rx="2"/><path d="M8 9V6M16 9V6"/></svg>',
     tick(w, dt) {
-      w.dir = (w.dir || rnd(0, TAU)) + (w.wSpeed || 0) * dt;
+      // Haste affects rotational speed
+      w.dir = (w.dir || rnd(0, TAU)) + (w.wSpeed || 0) * (dt / P.cd);
       w.wSpeed = Math.max(-3.5, Math.min(3.5, (w.wSpeed || 0) + rnd(-10, 10) * dt));
       if ((w.t -= dt) > 0) return;
       w.t = 0.08 * P.cd;
@@ -636,12 +646,32 @@ const WEAPONS = {
     } },
   flamethrower: { name: 'Flamethrower', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v6M8 9h8M6 13h12M4 17h16"/></svg>',
     tick(w, dt) {
-      w.sweep = (w.sweep || 0) + 3.2 * dt;
+      // Haste affects rotational sweep speed
+      w.sweep = (w.sweep || 0) + (3.2 / P.cd) * dt;
       if ((w.t -= dt) > 0) return;
       w.t = 0.07 * P.cd;
       const sweepArc = Math.sin(w.sweep) * (Math.PI / 4);
       const a = pl.face + sweepArc + rnd(-0.05, 0.05);
       shoot(a, 320, 14 + w.lv * 2, wm('flamethrower') * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'flower', alpha: 0.7, spin: 5 });
+    } },
+  flare: { name: 'Flare', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>',
+    tick(w, dt) {
+      if ((w.t -= dt) > 0) return;
+      w.t = Math.max(1.8, 4.2 - 0.35 * w.lv) * P.cd;
+      // Always shoots in direction of nearest activation ring
+      let targetA = pl.face;
+      let nearestAct = null, minDist = Infinity;
+      for (const ob of activations) {
+        const d = Math.hypot(ob.x - pl.x, ob.y - pl.y);
+        if (d < minDist) { minDist = d; nearestAct = ob; }
+      }
+      if (nearestAct) {
+        targetA = Math.atan2(nearestAct.y - pl.y, nearestAct.x - pl.x);
+      } else {
+        const tg = nearest();
+        if (tg) targetA = Math.atan2(tg.y - pl.y, tg.x - pl.x);
+      }
+      shoot(targetA, 750, 12 + w.lv, wm('flare') * (35 + 12 * w.lv), 3 + w.lv, 2.2, '--flash', { sides: 'star', spin: 8, flareTrail: true, explodes: true, explodeR: 50 + w.lv * 8, explodeShape: 'star8' });
     } }
 };
 
@@ -654,8 +684,25 @@ const PASSIVES = {
   cd:    { name: 'Haste',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M12 2v3"/></svg>', fn() { P.cd *= .9; } },
   regen: { name: 'Regen',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m-8-8h16"/></svg>', fn() { P.regen += .5; } },
   dodge: { name: 'Dodge',     max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8L22 12L18 16M6 8L2 12L6 16M14 4L10 20"/></svg>', fn() { P.dodge += .06; } },
-  shield: { name: 'Armor',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', fn() { P.armor += .10; } }
+  shield: { name: 'Armor',    max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', fn() { P.armor += .10; } },
+  deflect: { name: 'Deflect', max: 6, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>', fn() { P.deflectProj += 0.15; P.deflectDmg += 0.05; } }
 };
+
+/* ============ HUD ICON CACHE ============ */
+const weaponImgCache = {};
+function getWeaponIconImg(k) {
+  if (weaponImgCache[k]) return weaponImgCache[k];
+  const w = WEAPONS[k];
+  if (!w || !w.sym) return null;
+  let svgStr = w.sym.replace(/stroke="currentColor"/g, 'stroke="#e8e8e8"').replace(/fill="currentColor"/g, 'fill="#e8e8e8"');
+  if (!svgStr.includes('xmlns=')) {
+    svgStr = svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  const img = new Image();
+  img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svgStr);
+  weaponImgCache[k] = img;
+  return img;
+}
 
 /* ============ COLOR PALETTE ============ */
 const COLOR_VARS = ['--bg','--obstacle','--fg','--player','--gem','--flash','--e1','--e2','--e3','--e4','--e5','--boss','--b1','--b2','--b3'];
@@ -868,8 +915,20 @@ function burst(x, y, col, n) {
   for (let i = 0; i < n && parts.length < 400; i++) { const a = rnd(0, TAU), s = rnd(40, 160); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .4, col }); }
 }
 
-function takePlayerDamage(amount) {
+function takePlayerDamage(amount, attacker = null) {
   if (pl.iv > 0) return;
+  // Passive Deflect: chance to reflect melee/contact damage back to enemy
+  if (P.deflectDmg > 0 && Math.random() < P.deflectDmg) {
+    pl.iv = 0.25;
+    burst(pl.x, pl.y, '--flash', 14);
+    if (attacker && !attacker.dead) {
+      hurt(attacker, amount * 3.5 * P.dmg);
+      const a = Math.atan2(attacker.y - pl.y, attacker.x - pl.x);
+      attacker.kx += Math.cos(a) * 350;
+      attacker.ky += Math.sin(a) * 350;
+    }
+    return;
+  }
   if (Math.random() < P.dodge) {
     pl.iv = 0.2;
     return;
@@ -1005,7 +1064,7 @@ function showGallery() {
     const label = typeof s === 'number' ? (s === 0 ? 'Circle' : s + '-Gon') : String(s).replace('_', ' ');
     return `<div class="gallery-card"><canvas class="shape-preview" width="64" height="64" data-shape="${s}"></canvas><span>#${i+1} ${label}</span></div>`;
   }).join('');
-  show(`<div style="display:flex;justify-content:space-between;align-items:center;"><h2>Shape Pool (${ALL_SHAPES.length} Shapes)</h2><button class="go" data-act="menu" style="padding:6px 18px;font-size:0.95rem;">Back</button></div><div class="gallery-grid">${items}</div>`);
+  show(`<div style="display:flex;justify-space-between;align-items:center;"><h2>Shape Pool (${ALL_SHAPES.length} Shapes)</h2><button class="go" data-act="menu" style="padding:6px 18px;font-size:0.95rem;">Back</button></div><div class="gallery-grid">${items}</div>`);
 }
 
 function renderGalleryPreviews() {
@@ -1087,7 +1146,7 @@ function start() {
   }
 
   pl = { x: 0, y: 0, hp: CFG.player.hp, xp: 0, level: 1, iv: 0, lv: {}, ws: {}, sides: pShape, face: 0, moving: false };
-  P = { maxHp: CFG.player.hp, speed: CFG.player.speed, magnet: CFG.player.magnet, dmg: 1, cd: 1, regen: CFG.player.baseRegen, dodge: 0, armor: 0 };
+  P = { maxHp: CFG.player.hp, speed: CFG.player.speed, magnet: CFG.player.magnet, dmg: 1, cd: 1, regen: CFG.player.baseRegen, dodge: 0, armor: 0, deflectProj: 0, deflectDmg: 0 };
 
   applyPalette();
 
@@ -1173,7 +1232,19 @@ function update(dt) {
   for (let i = eshots.length - 1; i >= 0; i--) {
     const s = eshots[i]; s.x += s.vx * dt; s.y += s.vy * dt;
     if ((s.life -= dt) <= 0) { eshots.splice(i, 1); continue; }
-    if (pl.iv <= 0 && Math.hypot(s.x - pl.x, s.y - pl.y) < s.r + pr) { takePlayerDamage(eDmg(s.d)); eshots.splice(i, 1); }
+    if (Math.hypot(s.x - pl.x, s.y - pl.y) < s.r + pr) {
+      // Passive Deflect: chance to reflect enemy shots back at enemies
+      if (P.deflectProj > 0 && Math.random() < P.deflectProj) {
+        const target = nearest(s.x, s.y);
+        const refAngle = target ? Math.atan2(target.y - s.y, target.x - s.x) : Math.atan2(s.vy, s.vx) + Math.PI + rnd(-0.2, 0.2);
+        shoot(refAngle, 650, 8, s.d * 2.5 * P.dmg, 2, 1.5, '--player', { sides: 'star4', spin: 10 });
+        burst(s.x, s.y, '--flash', 8);
+        eshots.splice(i, 1);
+      } else if (pl.iv <= 0) {
+        takePlayerDamage(eDmg(s.d));
+        eshots.splice(i, 1);
+      }
+    }
   }
   gridBuild();
   for (const e of enemies) query(e.x, e.y, e.r, o => {
@@ -1185,7 +1256,7 @@ function update(dt) {
     if (e.ally) return;
     if (pl.iv <= 0 && Math.hypot(e.x - pl.x, e.y - pl.y) < e.r + pr) {
       const shrinkRatio = e.baseR ? (e.r / e.baseR) : 1;
-      takePlayerDamage(eDmg(e.type.dmg, shrinkRatio));
+      takePlayerDamage(eDmg(e.type.dmg, shrinkRatio), e);
     }
   });
 
@@ -1303,6 +1374,9 @@ function update(dt) {
         p.vx = Math.cos(na) * p.sp; p.vy = Math.sin(na) * p.sp;
       }
     }
+    if (p.flareTrail && Math.random() < 0.45) {
+      parts.push({ x: p.x + rnd(-4, 4), y: p.y + rnd(-4, 4), vx: -p.vx * 0.15 + rnd(-25, 25), vy: -p.vy * 0.15 + rnd(-25, 25), life: rnd(0.2, 0.45), col: '--flash' });
+    }
     if (p.orientToVel) {
       p.rot = Math.atan2(p.vy, p.vx);
     }
@@ -1315,17 +1389,17 @@ function update(dt) {
     let dead = (p.life -= dt) <= 0;
     if (!dead) query(p.x, p.y, p.r, e => {
       if (dead || e.ally || p.hit.includes(e) || Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r) return;
-      if (p.slowOnHit) e.slowTimer = 1.2;
+      if (p.slowOnHit) e.slowTimer = 1.4;
       if (p.frostOnImpact) {
-        query(p.x, p.y, 45, fe => {
+        // Frost radius decreased to 25 to match particle effects; damage removed, slowness only
+        query(p.x, p.y, 25, fe => {
           if (!fe.ally) {
-            hurt(fe, p.dmg * 0.2);
-            fe.slowTimer = 1.2;
+            fe.slowTimer = 1.4;
           }
         });
         for (let k = 0; k < 6; k++) {
-          const fa = rnd(0, TAU), fs = rnd(20, 80);
-          parts.push({ x: p.x, y: p.y, vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs, life: rnd(0.3, 0.6), col: '--gem' });
+          const fa = rnd(0, TAU), fs = rnd(15, 50);
+          parts.push({ x: p.x, y: p.y, vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs, life: rnd(0.25, 0.5), col: '--gem' });
         }
       }
       if (p.shatter) {
@@ -1407,8 +1481,12 @@ function update(dt) {
         keysHeld--;
         ob.active = true;
         ob.charge = 0;
+        // Permanently set full solid white fill once activated by key
+        ob.currentFillAlpha = 1.0;
       }
     } else {
+      // Activated: stays fully solid white (1.0), leaving ring no longer fades back
+      ob.currentFillAlpha = 1.0;
       if (d <= ob.ringR) {
         ob.charge += dt;
         if (ob.charge >= ob.maxCharge) {
@@ -1428,14 +1506,6 @@ function update(dt) {
       } else {
         ob.charge = Math.max(0, ob.charge - dt * 2.0);
       }
-    }
-
-    /* Update activation fill transition state depending on whether charging or outside ring */
-    if (ob.active) {
-      const inside = d <= ob.ringR;
-      const targetFillAlpha = inside ? 1.0 : (0.5 + 0.5 * Math.sin(t*3));
-      ob.currentFillAlpha = ob.currentFillAlpha || 0;
-      ob.currentFillAlpha += (targetFillAlpha - ob.currentFillAlpha) * Math.min(1, dt * 5);
     }
   }
 
@@ -1843,9 +1913,8 @@ function draw() {
 
       const rotAngle = -Math.PI / 2 + (ob.charge / ob.maxCharge) * (TAU * 3);
 
-      /* Fill pulsating or solid non-pulsating depending on charge transition state */
-      const alphaVal = ob.currentFillAlpha !== undefined ? ob.currentFillAlpha : (inside ? 1 : (0.5 + 0.5 * Math.sin(t*3)));
-      ctx.fillStyle = `rgba(255, 255, 255, ${alphaVal.toFixed(3)})`;
+      /* Activated: Remains fully solid white, leaving ring no longer fades back */
+      ctx.fillStyle = '#ffffff';
       poly(drawX, drawY, 60, shapeSides, rotAngle);
 
       ctx.strokeStyle = '#ffffff';
@@ -2056,7 +2125,22 @@ function draw() {
 
   ctx.fillStyle = C['--fg']; ctx.font = '600 14px system-ui,sans-serif'; ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.fillText('LV ' + pl.level, 12, 16);
+
+  // HUD: Player Level & Weapon Symbols
+  const lvStr = 'LV ' + pl.level;
+  ctx.fillText(lvStr, 12, 16);
+  const lvWidth = ctx.measureText(lvStr).width;
+
+  let iconX = 18 + lvWidth;
+  const wKeys = Object.keys(pl.ws);
+  for (const k of wKeys) {
+    const img = getWeaponIconImg(k);
+    if (img && img.complete && img.naturalWidth !== 0) {
+      ctx.drawImage(img, iconX, 14, 18, 18);
+    }
+    iconX += 22;
+  }
+
   ctx.fillText('HP  ' + Math.ceil(Math.max(0, pl.hp)) + '/' + P.maxHp, 12, 36);
   ctx.fillText('TIME  ' + fmt(t) + (split !== null ? '  (split ' + fmt(split) + ')' : ''), 12, 56);
   ctx.fillText('ACTIVATIONS: ' + activationsCompleted + '/5', 12, 76);
