@@ -179,9 +179,8 @@ const CFG = {
            chain: 5.5, sentinel: 3, ricochet: 5, laser: 4.4, whirlwind: 4.2, shards: 3.9, needles: 3, bolt: 1.5, mace: 2.3,
            gatling: 0.85, axe: 1.3, mortar: 3.0, charm: 2.0, crossbow: 5.0, tidalwave: 2.2, comet: 3.5,
            snowball: 2.2, shotgun: 3.2, chainsaw: 2.5, flamethrower: 1.8 },
-  early: { aura: -.25, mace: -.6, seekers: 4.2, bolt: 5, bombs: 2.2, daggers: 2, gatling: 1.0, axe: 0.3 }
 };
-const wm = (k, lv) => (CFG.wmul[k] ?? 1) * (1 + (CFG.early[k] ?? 0) * ((7 - lv) / 6) ** 2);
+const wm = k => CFG.wmul[k] ?? 1;
 const slv = () => pl ? pl.level : 1;
 const getSpawnCap = () => Math.min(CFG.spawn.capMax, CFG.spawn.capMin + (pl ? pl.level - 1 : 0) * CFG.spawn.capPerLv);
 const otMin = () => otStart === null ? 0 : (t - otStart) / 60;
@@ -198,6 +197,9 @@ const ALL_SHAPES = [
   'snowman', 'urchin', 'tablet', 'candy', 'cog', 'rocket', 'fish', 'bar', 'egg', 'spine', 'blade',
   'quartz', 'pointer', 'fan', 'chevron', 'obelisk', 'lattice', 'flask', 'magnet', 'arch', 'leaf', 'zigzag', 'bolt'
 ];
+
+/* Activation Shape Options: Triangle (3), Square (4), Pentagon (5), Hexagon (6) */
+const ACTIVATION_SHAPES = [3, 4, 5, 6];
 
 /* ============ ENEMIES ============ */
 const ENEMIES = {
@@ -347,26 +349,26 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = 0.18 * P.cd;
       query(pl.x, pl.y, w.r, e => {
-        if (Math.hypot(e.x - pl.x, e.y - pl.y) < w.r + e.r) hurt(e, wm('aura', w.lv) * (7 + 3.2 * w.lv));
+        if (Math.hypot(e.x - pl.x, e.y - pl.y) < w.r + e.r) hurt(e, wm('aura') * (7 + 3.2 * w.lv));
       });
     } },
   scythe: { name: 'Scythe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 22L16 4"/><path d="M16 4a8 8 0 0 1-12 8"/></svg>', desc: 'Sweeps a massive wide blade.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.0, 2.5 - .2 * w.lv) * P.cd;
-      swing(rnd(0, TAU), 110 + 15 * w.lv, Math.PI * 1.5, wm('scythe', w.lv) * (32 + 10 * w.lv), 250, '--player');
+      swing(rnd(0, TAU), 110 + 15 * w.lv, Math.PI * 1.5, wm('scythe') * (32 + 10 * w.lv), 250, '--player');
     } },
   slimetrail: { name: 'Slime Trail', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fill-opacity="0.2"/><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>', desc: 'Leaves damaging, slowing slime.',
     tick(w, dt) {
       if ((w.t -= dt) > 0 || !pl.moving) return;
       w.t = .18 * P.cd;
-      zones.push({ x: pl.x, y: pl.y, r: 18 + 3 * w.lv, life: 2.2 + .3 * w.lv, max: 2.2 + .3 * w.lv, tk: 0, dmg: wm('slimetrail', w.lv) * (5 + 2 * w.lv), slow: true });
+      zones.push({ x: pl.x, y: pl.y, r: 18 + 3 * w.lv, life: 2.2 + .3 * w.lv, max: 2.2 + .3 * w.lv, tk: 0, dmg: wm('slimetrail') * (5 + 2 * w.lv), slow: true });
     } },
   mines: { name: 'Mines', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m14.07-7.07l-2.12 2.12M7.05 16.95l-2.12 2.12m14.14 0l-2.12-2.12M7.05 7.05L4.93 4.93"/></svg>', desc: 'Drops heavy landmines.',
     tick(w, dt) {
       if ((w.t -= dt) > 0 || !pl.moving) return;
       w.t = Math.max(.5, 1.2 - .1 * w.lv) * P.cd;
-      minesArr.push({ x: pl.x, y: pl.y, r: 45 + 10 * w.lv, trig: 28, dmg: wm('mines', w.lv) * (35 + 12 * w.lv), life: 10 });
+      minesArr.push({ x: pl.x, y: pl.y, r: 45 + 10 * w.lv, trig: 28, dmg: wm('mines') * (35 + 12 * w.lv), life: 10 });
     } },
   orbit: { name: 'Orbit', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="21" cy="12" r="2" fill="currentColor"/></svg>', desc: 'Shield orbs circle around you.',
     tick(w, dt) {
@@ -396,7 +398,7 @@ const WEAPONS = {
         query(pl.x, pl.y, r + ballR, e => {
           const dx = e.x - mx, dy = e.y - my, distToBall = Math.hypot(dx, dy);
           if (distToBall < ballR + e.r) {
-            hurt(e, wm('mace', w.lv) * (14 + 5 * w.lv));
+            hurt(e, wm('mace') * (14 + 5 * w.lv));
             const d = distToBall || 1;
             e.kx += (dx / d) * 240; e.ky += (dy / d) * 240;
           } else {
@@ -405,7 +407,7 @@ const WEAPONS = {
             if (tProj >= 0 && tProj <= 1) {
               const px = tProj * dxLine, py = tProj * dyLine;
               if (Math.hypot(ex - px, ey - py) < 8 + e.r) {
-                hurt(e, wm('mace', w.lv) * (5.5 + 2 * w.lv));
+                hurt(e, wm('mace') * (5.5 + 2 * w.lv));
                 const d = Math.hypot(ex, ey) || 1;
                 e.kx += (ex / d) * 90; e.ky += (ey / d) * 90;
               }
@@ -419,28 +421,28 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.0, 2.5 - .2 * w.lv) * P.cd;
       const a = rnd(0, TAU);
-      shoot(a, 120, 42, wm('whirlwind', w.lv) * (18 + 5 * w.lv), 99, 2.5, '--player', { sides: 6, spin: 8, wander: 3, alpha: 0.55 });
+      shoot(a, 120, 42, wm('whirlwind') * (18 + 5 * w.lv), 99, 2.5, '--player', { sides: 6, spin: 8, wander: 3, alpha: 0.55 });
     } },
   shards: { name: 'Shards', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>', desc: 'Omnidirectional shard burst.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.9, 2.2 - .2 * w.lv) * P.cd;
       const n = 5 + w.lv; w.rot = (w.rot || 0) + .3;
-      for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 9, wm('shards', w.lv) * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'diamond', rot: w.rot + i * TAU / n, shatter: true, shardDmg: wm('shards', w.lv) * (4 + 1.2 * w.lv) });
+      for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 9, wm('shards') * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'diamond', rot: w.rot + i * TAU / n, shatter: true, shardDmg: wm('shards') * (4 + 1.2 * w.lv) });
     } },
   needles: { name: 'Needle Storm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>', desc: 'Rapid 8-way needle streams.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
-      w.t = Math.max(.35, .85 - .08 * w.lv) * P.cd;
+      w.t = Math.max(.18, .45 - .04 * w.lv) * P.cd;
       const a0 = rnd(0, TAU);
-      for (let i = 0; i < 8; i++) shoot(a0 + i * TAU / 8, 480, 3, wm('needles', w.lv) * (7 + 2 * w.lv), 1, 0.7, '--player', { sides: 'bar', rot: a0 + i * TAU / 8 });
+      for (let i = 0; i < 8; i++) shoot(a0 + i * TAU / 8, 480, 3, wm('needles') * (7 + 2 * w.lv), 1, 0.7, '--player', { sides: 'bar', rot: a0 + i * TAU / 8 });
     } },
   axe: { name: 'Axe', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 10L4 20"/><path d="M13 4a5 5 0 0 1 5 5c0 2-1.5 3.5-3 4l-4-4c.5-1.5 2-3 4-3z"/><path d="M10 7a5 5 0 0 0-5 5c0 2 1.5 3.5 3 4l4-4c-.5-1.5-2-3-4-3z"/></svg>', desc: 'High arc piercing axes.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.7, 1.6 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >= 3) + (w.lv >= 5);
-      for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 11, wm('axe', w.lv) * (14 + 5 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'kite', spin: 12 });
+      for (let i = 0; i < n; i++) shoot(-Math.PI / 2 + rnd(-.45, .45), 400, 11, wm('axe') * (14 + 5 * w.lv), 99, 1.8, '--player', { grav: 750, sides: 'kite', spin: 12 });
     } },
   daggers: { name: 'Daggers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18L18 6"/><path d="M14 6l4 0l0 4"/><path d="M6 14l0 4l4 0"/></svg>', desc: 'Throws front & back daggers.',
     tick(w, dt) {
@@ -450,8 +452,7 @@ const WEAPONS = {
       for (const base of [pl.face, pl.face + Math.PI]) {
         for (let i = 0; i < n; i++) {
           const a = base + (i - (n - 1) / 2) * .2; 
-          /* Slightly increased dagger projectile radius from 4 to 6.5 */
-          shoot(a, 850, 6.5, wm('daggers', w.lv) * (8 + 2.5 * w.lv), 1 + (w.lv >= 4), 1.8, '--player', { sides: 'blade', rot: a }); 
+          shoot(a, 850, 6.5, wm('daggers') * (8 + 2.5 * w.lv), 1 + (w.lv >= 4), 1.8, '--player', { sides: 'blade', rot: a }); 
         }
       }
     } },
@@ -461,7 +462,7 @@ const WEAPONS = {
       w.t = Math.max(.8, 2.2 - .2 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
-      shoot(a, 500, 10, wm('ricochet', w.lv) * (12 + 4 * w.lv), 3 + (w.lv >> 1), 2.5, '--player', { bounce: true, sides: 'ring', spin: 10 });
+      shoot(a, 500, 10, wm('ricochet') * (12 + 4 * w.lv), 3 + (w.lv >> 1), 2.5, '--player', { bounce: true, sides: 'ring', spin: 10 });
     } },
   bombs: { name: 'Bombs', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3"/><path d="M19 3h2v2"/></svg>', desc: 'Drops cluster bombs.',
     tick(w, dt) {
@@ -470,7 +471,7 @@ const WEAPONS = {
       const near = enemies.filter(e => !e.dead && Math.hypot(e.x - pl.x, e.y - pl.y) < 360), n = 1 + (w.lv >= 3) + (w.lv >= 5);
       for (let i = 0; i < n; i++) {
         const e = near[Math.random() * near.length | 0];
-        blasts.push({ x: e ? e.x : pl.x + rnd(-120, 120), y: e ? e.y : pl.y + rnd(-120, 120), t: 0, fuse: .7, r: (42 + 7 * w.lv) * CFG.attack.size, dmg: wm('bombs', w.lv) * (22 + 7 * w.lv), shape: 'urchin' });
+        blasts.push({ x: e ? e.x : pl.x + rnd(-120, 120), y: e ? e.y : pl.y + rnd(-120, 120), t: 0, fuse: .7, r: (42 + 7 * w.lv) * CFG.attack.size, dmg: wm('bombs') * (22 + 7 * w.lv), shape: 'urchin' });
       }
     } },
   bolt: { name: 'Bolt', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6l4.5-4.5 11.5 11.5m-3.5 4.5l4-4M17 19l4-4"/></svg>', desc: 'Auto-targeting bar projectiles.',
@@ -481,7 +482,7 @@ const WEAPONS = {
       const n = 1 + ((w.lv - 1) >> 1), a0 = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * .18;
-        shoot(a, 480, 7, wm('bolt', w.lv) * (7 + 2 * w.lv), 1 + (w.lv >= 4), 1.2, '--player', { sides: 'obelisk', rot: a });
+        shoot(a, 480, 7, wm('bolt') * (7 + 2 * w.lv), 1 + (w.lv >= 4), 1.2, '--player', { sides: 'obelisk', rot: a });
       }
     } },
   seekers: { name: 'Seekers', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v3m0 12v3m-9-9h3m12 0h3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>', desc: 'Homing explosive missiles.',
@@ -489,7 +490,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.5, 1.7 - .15 * w.lv) * P.cd;
       const n = 1 + (w.lv >> 1);
-      for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers', w.lv) * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'capsule', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', orientToVel: true });
+      for (let i = 0; i < n; i++) shoot(rnd(0, TAU), 175, 9, wm('seekers') * (6 + 2 * w.lv), 1, 2.8, '--player', { home: 4, sides: 'capsule', explodes: true, explodeR: 45 + 8 * w.lv, explodeShape: 'astroid', orientToVel: true });
     } },
   laser: { name: 'Laser', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20"/><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3"/></svg>', desc: 'Instant piercing beam.',
     tick(w, dt) {
@@ -505,7 +506,7 @@ const WEAPONS = {
         let tProj = (ex * dxLine + ey * dyLine) / (r * r);
         if (tProj >= 0 && tProj <= 1) {
           const px = tProj * dxLine, py = tProj * dyLine;
-          if (Math.hypot(ex - px, ey - py) < 15 + e.r) hurt(e, wm('laser', w.lv) * (10 + 3.5 * w.lv));
+          if (Math.hypot(ex - px, ey - py) < 15 + e.r) hurt(e, wm('laser') * (10 + 3.5 * w.lv));
         }
       });
     } },
@@ -516,7 +517,7 @@ const WEAPONS = {
       w.t = Math.max(.8, 1.9 - .15 * w.lv) * P.cd;
       const pts = [[pl.x, pl.y]], hit = new Set();
       for (let i = 0; i < 2 + w.lv && tg; i++) {
-        hit.add(tg); pts.push([tg.x, tg.y]); hurt(tg, wm('chain', w.lv) * (6.5 + 2.2 * w.lv));
+        hit.add(tg); pts.push([tg.x, tg.y]); hurt(tg, wm('chain') * (6.5 + 2.2 * w.lv));
         let b = null, bd = 36100;
         for (const e of enemies) { if (e.dead || hit.has(e)) continue; const d = (e.x - tg.x) ** 2 + (e.y - tg.y) ** 2; if (d < bd) { bd = d; b = e; } }
         tg = b;
@@ -541,21 +542,20 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.5, 3.5 - .3 * w.lv) * P.cd;
       const tg = nearest();
-      /* Vortex shape updated to a 6-gon (6) */
-      zones.push({ x: tg ? tg.x : pl.x, y: tg ? tg.y : pl.y, r: 80 + 15 * w.lv, life: 3.0, max: 3.0, tk: 0, dmg: wm('vortex', w.lv) * (4 + 1.5 * w.lv), pull: 120, sides: 6, spin: 4 });
+      zones.push({ x: tg ? tg.x : pl.x, y: tg ? tg.y : pl.y, r: 80 + 15 * w.lv, life: 3.0, max: 3.0, tk: 0, dmg: wm('vortex') * (4 + 1.5 * w.lv), pull: 120, sides: 6, spin: 4 });
     } },
   sentinel: { name: 'Sentinel', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="10" width="10" height="10" rx="2"/><path d="M12 4v6M9 4h6"/></svg>', desc: 'Deploys auto-turret.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(2.0, 5.0 - .4 * w.lv) * P.cd;
-      zones.push({ x: pl.x, y: pl.y, r: 12, life: 6.0 + w.lv, max: 6.0 + w.lv, turret: true, fireT: 0, dmg: wm('sentinel', w.lv) * (6 + 2 * w.lv) });
+      zones.push({ x: pl.x, y: pl.y, r: 12, life: 6.0 + w.lv, max: 6.0 + w.lv, turret: true, fireT: 0, dmg: wm('sentinel') * (6 + 2 * w.lv) });
     } },
   gatling: { name: 'Gatling', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M4 8h16M4 16h16"/></svg>', desc: 'Rapid drop stream.',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.08, .22 - .02 * w.lv) * P.cd;
       const tg = nearest(), a = (tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face) + rnd(-.15, .15);
-      shoot(a, 900, 5, wm('gatling', w.lv) * (5 + 1.5 * w.lv), 1, 1.0, '--player', { sides: 'drop', rot: a });
+      shoot(a, 900, 5, wm('gatling') * (5 + 1.5 * w.lv), 1, 1.0, '--player', { sides: 'drop', rot: a });
     } },
   mortar: { name: 'Mortar', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M5 7l7-4 7 4v6l-7 4-7-4V7z"/></svg>', desc: 'Shrapnel bomb clusters.',
     tick(w, dt) {
@@ -568,7 +568,7 @@ const WEAPONS = {
       for (let i = 0; i < clusterCount; i++) {
         const tx = cx + rnd(-65, 65);
         const ty = cy + rnd(-65, 65);
-        blasts.push({ x: tx, y: ty, t: -i * 0.08, fuse: 0.8, r: (18 + 3 * w.lv) * CFG.attack.size, dmg: wm('mortar', w.lv) * (18 + 5 * w.lv), shape: 4, shrapnel: 4 + Math.floor(w.lv * 0.5), shrapnelDmg: wm('mortar', w.lv) * (6 + 2 * w.lv) });
+        blasts.push({ x: tx, y: ty, t: -i * 0.08, fuse: 0.8, r: (18 + 3 * w.lv) * CFG.attack.size, dmg: wm('mortar') * (18 + 5 * w.lv), shape: 4, shrapnel: 4 + Math.floor(w.lv * 0.5), shrapnelDmg: wm('mortar') * (6 + 2 * w.lv) });
       }
     } },
   charm: { name: 'Charm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.5-4 5.5-6 8-6s5.5 2 8 6c-2.5 4-5.5 6-8 6s-5.5-2-8-6z"/><path d="M4 12c3 1.5 5.5 2.2 8 2.2s5.0-.7 8-2.2"/></svg>', desc: 'Charms foes to fight for you.',
@@ -578,7 +578,7 @@ const WEAPONS = {
       const n = 1 + (w.lv >= 4 ? 1 : 0);
       for (let i = 0; i < n; i++) {
         const a = rnd(0, TAU);
-        shoot(a, 160, 10, wm('charm', w.lv) * (12 + 4 * w.lv), 1, 3.5, '--player', { charm: true, charmLv: w.lv, home: 3.5, sides: 'heart', spin: 1 });
+        shoot(a, 160, 10, wm('charm') * (12 + 4 * w.lv), 1, 3.5, '--player', { charm: true, charmLv: w.lv, home: 3.5, sides: 'heart', spin: 1 });
       }
     } },
   crossbow: { name: 'Crossbow', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', desc: 'Heavy armor-piercing bars.',
@@ -586,7 +586,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.6, 1.5 - .14 * w.lv) * P.cd;
       const tg = nearest(), a = tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face;
-      shoot(a, 950, 7, wm('crossbow', w.lv) * (25 + 9 * w.lv), 3 + w.lv, 1.6, '--player', { sides: 'rocket', rot: a });
+      shoot(a, 950, 7, wm('crossbow') * (25 + 9 * w.lv), 3 + w.lv, 1.6, '--player', { sides: 'rocket', rot: a });
     } },
   tidalwave: { name: 'Tidal Wave', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c4-4 8 4 12 0s8 4 12 0"/></svg>', desc: 'Pushback wave stream.',
     tick(w, dt) {
@@ -597,7 +597,7 @@ const WEAPONS = {
       const spread = 0.45;
       for (let i = 0; i < n; i++) {
         const a = baseAngle + (n > 1 ? (i - (n - 1) / 2) * (spread / (n - 1)) + rnd(-0.08, 0.08) : rnd(-0.05, 0.05));
-        shoot(a, 320, 21 + 3 * w.lv, wm('tidalwave', w.lv) * (10 + 3 * w.lv), 99, 1.4, '--player', { sides: 'crescent', rot: a, pushback: 180, hitOnce: true });
+        shoot(a, 320, 21 + 3 * w.lv, wm('tidalwave') * (10 + 3 * w.lv), 99, 1.4, '--player', { sides: 'crescent', rot: a, pushback: 180, hitOnce: true });
       }
     } },
   comet: { name: 'Comet', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9"/><circle cx="16" cy="16" r="4" fill="currentColor"/><path d="M8 4l2 2M4 8l2 2"/></svg>', desc: 'Impact blast & shockwave.',
@@ -608,8 +608,8 @@ const WEAPONS = {
       const impactR = (65 + 14 * w.lv) * CFG.attack.size;
       const shockR = impactR * 2.2;
       const fuseTime = 1.2;
-      blasts.push({ x: target.x, y: target.y, t: 0, fuse: fuseTime, r: impactR, dmg: wm('comet', w.lv) * (30 + 10 * w.lv), shape: 'decagon', kb: 400 });
-      rings.push({ x: target.x, y: target.y, r: impactR, max: shockR, dmg: wm('comet', w.lv) * (15 + 5 * w.lv), delay: fuseTime, hit: new Set() });
+      blasts.push({ x: target.x, y: target.y, t: 0, fuse: fuseTime, r: impactR, dmg: wm('comet') * (30 + 10 * w.lv), shape: 'decagon', kb: 400 });
+      rings.push({ x: target.x, y: target.y, r: impactR, max: shockR, dmg: wm('comet') * (15 + 5 * w.lv), delay: fuseTime, hit: new Set() });
     } },
   snowball: { name: 'Snowball', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v20M2 12h20"/></svg>', desc: 'Fires freezing spheres that slow foes.',
     tick(w, dt) {
@@ -617,7 +617,7 @@ const WEAPONS = {
       w.t = Math.max(0.4, 0.9 - 0.07 * w.lv) * P.cd;
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
-      shoot(a, 420, 10 + w.lv, wm('snowball', w.lv) * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 0, rot: a, slowOnHit: true, frostOnImpact: true });
+      shoot(a, 420, 10 + w.lv, wm('snowball') * (10 + 3 * w.lv), 1, 1.6, '--player', { sides: 0, rot: a, slowOnHit: true, frostOnImpact: true });
     } },
   shotgun: { name: 'Shotgun', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11h18v2H3zM5 8h4v8H5z"/></svg>', desc: 'Fires a wide spread of short-range buckshot.',
     tick(w, dt) {
@@ -627,7 +627,7 @@ const WEAPONS = {
       const spread = 0.6;
       for (let i = 0; i < pellets; i++) {
         const a = pl.face + (i - (pellets - 1) / 2) * (spread / pellets) + rnd(-0.05, 0.05);
-        shoot(a, 600 + rnd(-50, 50), 4, wm('shotgun', w.lv) * (8 + 2 * w.lv), 1, 0.45, '--player', { sides: 'diamond', rot: a });
+        shoot(a, 600 + rnd(-50, 50), 4, wm('shotgun') * (8 + 2 * w.lv), 1, 0.45, '--player', { sides: 'diamond', rot: a });
       }
     } },
   chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="6" rx="2"/><path d="M8 9V6M16 9V6"/></svg>', desc: 'Continuous close-range wandering shredder.',
@@ -638,7 +638,7 @@ const WEAPONS = {
       w.t = 0.08 * P.cd;
       const sweepArc = 0.5;
       const sweepAngle = w.dir + Math.sin(t * 18) * (sweepArc * 0.5);
-      swing(sweepAngle, 70 + w.lv * 8, 0.4, wm('chainsaw', w.lv) * (4 + 1.2 * w.lv), 80, '--player');
+      swing(sweepAngle, 70 + w.lv * 8, 0.4, wm('chainsaw') * (4 + 1.2 * w.lv), 80, '--player');
     } },
   flamethrower: { name: 'Flamethrower', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v6M8 9h8M6 13h12M4 17h16"/></svg>', desc: 'Streams a continuous cone of fire.',
     tick(w, dt) {
@@ -647,7 +647,7 @@ const WEAPONS = {
       w.t = 0.07 * P.cd;
       const sweepArc = Math.sin(w.sweep) * (Math.PI / 4);
       const a = pl.face + sweepArc + rnd(-0.05, 0.05);
-      shoot(a, 320, 14 + w.lv * 2, wm('flamethrower', w.lv) * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'flower', alpha: 0.7, spin: 5 });
+      shoot(a, 320, 14 + w.lv * 2, wm('flamethrower') * (3.5 + w.lv), 99, 0.5, '--player', { sides: 'flower', alpha: 0.7, spin: 5 });
     } }
 };
 
@@ -822,8 +822,9 @@ function chunkAt(i, j) {
       const ox = i * CHUNK + 100 + r() * (CHUNK - 200);
       const oy = j * CHUNK + 100 + r() * (CHUNK - 200);
       if (!activations.some(o => Math.hypot(o.x - ox, o.y - oy) < 250) && !overlapsObstacle(ox, oy)) {
-        /* Activation ring radius updated to 150 */
-        activations.push({ x: ox, y: oy, active: false, charge: 0, maxCharge: 20, ringR: 150, completed: false });
+        /* Activation ring radius 150 & shape randomly selected from Triangle, Square, Pentagon, Hexagon */
+        const shape = ACTIVATION_SHAPES[Math.floor(r() * ACTIVATION_SHAPES.length)];
+        activations.push({ x: ox, y: oy, active: false, charge: 0, maxCharge: 20, ringR: 150, completed: false, sides: shape, currentFillAlpha: 0 });
         break;
       }
     }
@@ -1438,6 +1439,14 @@ function update(dt) {
         ob.charge = Math.max(0, ob.charge - dt * 2.0);
       }
     }
+
+    /* Update activation fill transition state depending on whether charging or outside ring */
+    if (ob.active) {
+      const inside = d <= ob.ringR;
+      const targetFillAlpha = inside ? 1.0 : (0.5 + 0.5 * Math.sin(t*3));
+      ob.currentFillAlpha = ob.currentFillAlpha || 0;
+      ob.currentFillAlpha += (targetFillAlpha - ob.currentFillAlpha) * Math.min(1, dt * 5);
+    }
   }
 
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; if ((p.life -= dt) <= 0) parts.splice(i, 1); }
@@ -1509,7 +1518,7 @@ function polyPath(x, y, r, n, rot, c = ctx) {
       const a = rot + (i / 16 - 0.5) * 0.8;
       const sr = r * (0.8 + 0.4 * Math.random());
       const px = x + Math.cos(a) * sr, py = y + Math.sin(a) * sr;
-      i ? c.lineTo(px, ry) : c.moveTo(px, py);
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
     }
     c.closePath();
   } else if (typeof n === 'number') {
@@ -1649,7 +1658,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'drop') {
-    // Droplet shape path centered at origin (Flipped 180 deg)
     const effectiveRot = rot - Math.PI / 2;
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
     const tr = (px, py) => [x + px * cos - py * sin, y + px * sin + py * cos];
@@ -1821,7 +1829,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'stairs') {
-    // Stairs: rotated 45 degrees CCW
     const effectiveRot = rot - Math.PI / 4;
     const pts = [[-0.88, 0.82], [-0.88, 0.38], [-0.44, 0.38], [-0.44, -0.02], [0, -0.02], [0, -0.42], [0.44, -0.42], [0.44, -0.82], [0.88, -0.82], [0.88, 0.82]];
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -1831,7 +1838,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'chevron') {
-    // Chevron rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const pts = [[0, -0.86], [0.88, 0.06], [0.88, 0.86], [0, -0.06], [-0.88, 0.86], [-0.88, 0.06]];
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -1841,7 +1847,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'obelisk') {
-    // Obelisk rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const pts = [[0, -0.96], [0.48, -0.56], [0.48, 0.96], [-0.48, 0.96], [-0.48, -0.56]];
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -1851,7 +1856,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'lattice') {
-    // 5 rects in lattice pattern with touching corners
     const rects = [
       [-0.9, -0.9, 0.6, 0.6],
       [0.3, -0.9, 0.6, 0.6],
@@ -1869,7 +1873,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'flask') {
-    // Flask rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const pts = [[-0.24, -0.82], [0.24, -0.82], [0.24, -0.18], [0.88, 0.82], [-0.88, 0.82], [-0.24, -0.18]];
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -1879,7 +1882,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'magnet') {
-    // Symmetrical Horseshoe Magnet rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
     const tr = (px, py) => [x + px * r * cos - py * r * sin, y + px * r * sin + py * r * cos];
@@ -1902,7 +1904,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     c.lineTo(p7x, p7y);
     c.closePath();
   } else if (n === 'arch') {
-    // Arch rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
     const tr = (px, py) => [x + px * r * cos - py * r * sin, y + px * r * sin + py * r * cos];
@@ -1917,7 +1918,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     c.lineTo(p3x, p3y);
     c.closePath();
   } else if (n === 'leaf') {
-    // Leaf rotated 45 degrees CW
     const effectiveRot = rot + Math.PI / 4;
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
     const tr = (px, py) => [x + px * r * cos - py * r * sin, y + px * r * sin + py * r * cos];
@@ -1930,7 +1930,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     c.bezierCurveTo(c3x, c3y, c4x, c4y, p0x, p0y);
     c.closePath();
   } else if (n === 'zigzag') {
-    // Zigzag rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const pts = [[-0.92, -0.08], [-0.48, -0.56], [0, -0.08], [0.48, -0.56], [0.92, -0.08], [0.92, 0.56], [0.48, 0.08], [0, 0.56], [-0.48, 0.08], [-0.92, 0.56]];
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -1940,7 +1939,6 @@ function polyPath(x, y, r, n, rot, c = ctx) {
     });
     c.closePath();
   } else if (n === 'bolt') {
-    // Bolt rotated 90 degrees CW
     const effectiveRot = rot + Math.PI / 2;
     const pts = [[0.16, -0.92], [-0.64, 0.12], [-0.12, 0.12], [-0.28, 0.92], [0.64, -0.2], [0.1, -0.2]];
     const cos = Math.cos(effectiveRot), sin = Math.sin(effectiveRot);
@@ -2076,10 +2074,11 @@ function draw() {
     ctx.save();
     const drawX = ob.x;
     const drawY = ob.y;
+    const shapeSides = ob.sides || 3;
 
     if (ob.completed) {
       ctx.fillStyle = C['--player'];
-      poly(drawX, drawY, 60, 3, -Math.PI / 2);
+      poly(drawX, drawY, 60, shapeSides, -Math.PI / 2);
       ctx.fillStyle = '#ffffff';
       poly(drawX, drawY, 16, pl.sides, t);
     } else if (ob.active) {
@@ -2099,15 +2098,24 @@ function draw() {
       ctx.stroke();
 
       const rotAngle = -Math.PI / 2 + (ob.charge / ob.maxCharge) * (TAU * 3);
-      ctx.fillStyle = '#ffffff';
-      poly(drawX, drawY, 60, 3, rotAngle);
+      
+      /* Fill pulsating or solid non-pulsating depending on charge transition state */
+      const alphaVal = ob.currentFillAlpha !== undefined ? ob.currentFillAlpha : (inside ? 1 : (0.5 + 0.5 * Math.sin(t*3)));
+      ctx.fillStyle = `rgba(255, 255, 255, ${alphaVal.toFixed(3)})`;
+      poly(drawX, drawY, 60, shapeSides, rotAngle);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      polyPath(drawX, drawY, 60, shapeSides, rotAngle);
+      ctx.stroke();
     } else {
       if (keysHeld > 0) {
-        ctx.fillStyle = '#ffffff';
-        poly(drawX, drawY, 60, 3, -Math.PI / 2);
-      } else {
-        polyPath(drawX, drawY, 60, 3, -Math.PI / 2);
+        /* Pulsate white fill when player holds a key */
+        const pulseAlpha = 0.5 + 0.5 * Math.sin(t * 3);
+        ctx.fillStyle = `rgba(255, 255, 255, ${pulseAlpha.toFixed(3)})`;
+        poly(drawX, drawY, 60, shapeSides, -Math.PI / 2);
       }
+      polyPath(drawX, drawY, 60, shapeSides, -Math.PI / 2);
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
       ctx.stroke();
@@ -2304,7 +2312,6 @@ function draw() {
   
   ctx.fillStyle = C['--fg']; ctx.font = '600 14px system-ui,sans-serif'; ctx.textBaseline = 'top';
   ctx.textAlign = 'left'; 
-  /* Moved LV to the left, positioned directly above HP */
   ctx.fillText('LV ' + pl.level, 12, 16);
   ctx.fillText('HP  ' + Math.ceil(Math.max(0, pl.hp)) + '/' + P.maxHp, 12, 36);
   ctx.fillText('TIME  ' + fmt(t) + (split !== null ? '  (split ' + fmt(split) + ')' : ''), 12, 56);
