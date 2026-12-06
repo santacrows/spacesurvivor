@@ -427,7 +427,7 @@ const WEAPONS = {
   needles: { name: 'Needle Storm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>',
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
-      w.t = Math.max(.18, .45 - .04 * w.lv) * P.cd;
+      w.t = Math.max(.2, .62 - .06 * w.lv) * P.cd;
       const a0 = rnd(0, TAU);
       for (let i = 0; i < 8; i++) shoot(a0 + i * TAU / 8, 480, 3, wm('needles') * (7 + 2 * w.lv), 1, 0.7, '--player', { sides: 'bar', rot: a0 + i * TAU / 8 });
     } },
