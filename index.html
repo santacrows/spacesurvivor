@@ -160,7 +160,7 @@ const getRainbow = (offset = 0, s = 100, l = 65) => {
 /* ============ CONFIG ============ */
 const CFG = {
   player: { r: 18, speed: 192.5, hp: 100, magnet: 70, iframes: .4, baseRegen: 0.5 },
-  spawn: { base: 1.2, ramp: .025, capMin: 400, capMax: 1000, capPerLv: 4, bossEvery: 90, flankBias: .5, flankFrom: 300, respawnCd: 0.35 },
+  spawn: { base: 1.2, ramp: .025, capMin: 400, capMax: 1000, bossEvery: 90, flankBias: .5, flankFrom: 300, respawnCd: 0.35 },
   scale: { spawn: .15 },
   enemySpeed: 1.2,
   attack: { size: 1, power: 1 },
@@ -176,7 +176,15 @@ const CFG = {
 };
 const wm = k => CFG.wmul[k] ?? 1;
 const slv = () => pl ? pl.level : 1;
-const getSpawnCap = () => Math.min(CFG.spawn.capMax, CFG.spawn.capMin + (pl ? pl.level - 1 : 0) * CFG.spawn.capPerLv);
+
+/* Decoupled spawn cap formula: reaches ~560 by minute 12 (720s), rate doubles in overtime */
+const getSpawnCap = () => {
+  const regularTime = otStart === null ? t : otStart;
+  const overtime = otStart === null ? 0 : Math.max(0, t - otStart);
+  const capIncrease = (regularTime + overtime * 2) * (160 / 720);
+  return Math.min(CFG.spawn.capMax, Math.round(CFG.spawn.capMin + capIncrease));
+};
+
 const otMin = () => otStart === null ? 0 : (t - otStart) / 60;
 
 // Enemy difficulty is decoupled from player level and scales based purely on survival time t
@@ -294,7 +302,21 @@ const MOVES = {
   ghost:  (e, a) => { e.ma = a + Math.sin(t * 2 + e.id) * .7; e.sm = .6 + .9 * Math.abs(Math.sin(t * .8 + e.id)); }
 };
 
-function eShot(e, a, spd, d, life) { eshots.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, d, life }); }
+function eShot(e, a, spd, d, life) { eshots.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, d, life, col: '--eshot' }); }
+
+/* Helper to get complementary color of an enemy projectile */
+function getComplementaryColor(colKey) {
+  if (colKey === '--eshot') return '--eshot-comp';
+  const val = C[colKey] || colKey;
+  if (val && val.startsWith('hsl')) {
+    const match = val.match(/hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)/);
+    if (match) {
+      const h = (parseFloat(match[1]) + 180) % 360;
+      return `hsl(${h}, ${match[2]}%, ${match[3]}%)`;
+    }
+  }
+  return '--eshot-comp';
+}
 
 /* ============ WEAPONS ============ */
 const WEAPONS = {
@@ -671,7 +693,8 @@ const WEAPONS = {
         const tg = nearest();
         if (tg) targetA = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       }
-      shoot(targetA, 750, 12 + w.lv, wm('flare') * (35 + 12 * w.lv), 3 + w.lv, 2.2, '--flash', { sides: 'star', spin: 8, flareTrail: true, explodes: true, explodeR: 50 + w.lv * 8, explodeShape: 'star8' });
+      /* Uses player hue with same relative lightness */
+      shoot(targetA, 750, 12 + w.lv, wm('flare') * (35 + 12 * w.lv), 3 + w.lv, 2.2, '--flare', { sides: 'star', spin: 8, flareTrail: true, explodes: true, explodeR: 50 + w.lv * 8, explodeShape: 'star8' });
     } }
 };
 
@@ -722,15 +745,18 @@ function resetToTitleTheme() {
 function applyPalette() {
   const base = Math.floor(Math.random() * 360);
   const hs = (off, s, l) => `hsl(${(base + off) % 360}, ${s}%, ${l}%)`;
-  C['--player'] = hs(0, 80, 55);
-  C['--gem']    = hs(0, 85, 65);
-  C['--e1']     = hs(175, 75, 55);
-  C['--e2']     = hs(177, 70, 45);
-  C['--e3']     = hs(180, 80, 65);
-  C['--e4']     = hs(183, 65, 40);
-  C['--e5']     = hs(185, 85, 35);
-  C['--eshot']  = hs(140, 90, 50);
-  C['--boss']   = hs(220, 90, 50);
+  C['--player']       = hs(0, 80, 55);
+  C['--player-light'] = hs(0, 80, 65); /* Slightly lighter than player hue for charged obelisks */
+  C['--flare']        = hs(0, 80, 68); /* Flare weapon shares player hue with lighter flare glow */
+  C['--gem']          = hs(0, 85, 65);
+  C['--e1']           = hs(175, 75, 55);
+  C['--e2']           = hs(177, 70, 45);
+  C['--e3']           = hs(180, 80, 65);
+  C['--e4']           = hs(183, 65, 40);
+  C['--e5']           = hs(185, 85, 35);
+  C['--eshot']        = hs(140, 90, 50);
+  C['--eshot-comp']   = hs(320, 90, 50); /* Complementary color of enemy shot (140 + 180 = 320) */
+  C['--boss']         = hs(220, 90, 50);
 
   C['--b1']     = hs(200, 85, 35);
   C['--b2']     = hs(200, 95, 65);
@@ -1237,8 +1263,10 @@ function update(dt) {
       if (P.deflectProj > 0 && Math.random() < P.deflectProj) {
         const target = nearest(s.x, s.y);
         const refAngle = target ? Math.atan2(target.y - s.y, target.x - s.x) : Math.atan2(s.vy, s.vx) + Math.PI + rnd(-0.2, 0.2);
-        shoot(refAngle, 650, 8, s.d * 2.5 * P.dmg, 2, 1.5, '--player', { sides: 'star4', spin: 10 });
-        burst(s.x, s.y, '--flash', 8);
+        /* Deflected shot is the complementary color of the enemy shot */
+        const defCol = getComplementaryColor(s.col || '--eshot');
+        shoot(refAngle, 650, 8, s.d * 2.5 * P.dmg, 2, 1.5, defCol, { sides: 'star4', spin: 10 });
+        burst(s.x, s.y, defCol, 8);
         eshots.splice(i, 1);
       } else if (pl.iv <= 0) {
         takePlayerDamage(eDmg(s.d));
@@ -1375,7 +1403,7 @@ function update(dt) {
       }
     }
     if (p.flareTrail && Math.random() < 0.45) {
-      parts.push({ x: p.x + rnd(-4, 4), y: p.y + rnd(-4, 4), vx: -p.vx * 0.15 + rnd(-25, 25), vy: -p.vy * 0.15 + rnd(-25, 25), life: rnd(0.2, 0.45), col: '--flash' });
+      parts.push({ x: p.x + rnd(-4, 4), y: p.y + rnd(-4, 4), vx: -p.vx * 0.15 + rnd(-25, 25), vy: -p.vy * 0.15 + rnd(-25, 25), life: rnd(0.2, 0.45), col: '--flare' });
     }
     if (p.orientToVel) {
       p.rot = Math.atan2(p.vy, p.vx);
@@ -1391,7 +1419,6 @@ function update(dt) {
       if (dead || e.ally || p.hit.includes(e) || Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r) return;
       if (p.slowOnHit) e.slowTimer = 1.4;
       if (p.frostOnImpact) {
-        // Frost radius decreased to 25 to match particle effects; damage removed, slowness only
         query(p.x, p.y, 25, fe => {
           if (!fe.ally) {
             fe.slowTimer = 1.4;
@@ -1449,8 +1476,8 @@ function update(dt) {
     });
     if (dead) {
       if (p.explodes) {
-        burst(p.x, p.y, '--player', 8);
-        blasts.push({ x: p.x, y: p.y, t: 0, fuse: 0.05, r: p.explodeR || 45, dmg: p.dmg * 1.5, shape: p.explodeShape || 'astroid' });
+        burst(p.x, p.y, p.col || '--player', 8);
+        blasts.push({ x: p.x, y: p.y, t: 0, fuse: 0.05, r: p.explodeR || 45, dmg: p.dmg * 1.5, shape: p.explodeShape || 'astroid', col: p.col || '--player' });
       }
       projs.splice(i, 1);
     }
@@ -1481,11 +1508,9 @@ function update(dt) {
         keysHeld--;
         ob.active = true;
         ob.charge = 0;
-        // Permanently set full solid white fill once activated by key
         ob.currentFillAlpha = 1.0;
       }
     } else {
-      // Activated: stays fully solid white (1.0), leaving ring no longer fades back
       ob.currentFillAlpha = 1.0;
       if (d <= ob.ringR) {
         ob.charge += dt;
@@ -1493,8 +1518,8 @@ function update(dt) {
           ob.completed = true;
           ob.active = false;
           activationsCompleted++;
-          burst(ob.x, ob.y, '--flash', 50);
-          blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: ob.ringR * 1.25, dmg: 1200, shape: 'star8' });
+          burst(ob.x, ob.y, '--player-light', 50);
+          blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: ob.ringR * 1.25, dmg: 1200, shape: 'star8', col: '--player-light' });
 
           if (activationsCompleted >= 5 && !finalSpawned) {
             finalSpawned = true;
@@ -1891,7 +1916,8 @@ function draw() {
     const shapeSides = ob.sides || 3;
 
     if (ob.completed) {
-      ctx.fillStyle = C['--player'];
+      /* Charged obelisk uses slightly lighter player hue */
+      ctx.fillStyle = C['--player-light'];
       poly(drawX, drawY, 60, shapeSides, -Math.PI / 2);
       ctx.fillStyle = '#ffffff';
       poly(drawX, drawY, 16, pl.sides, t);
@@ -1913,7 +1939,7 @@ function draw() {
 
       const rotAngle = -Math.PI / 2 + (ob.charge / ob.maxCharge) * (TAU * 3);
 
-      /* Activated: Remains fully solid white, leaving ring no longer fades back */
+      /* Active/charging obelisk stays solid white while charging */
       ctx.fillStyle = '#ffffff';
       poly(drawX, drawY, 60, shapeSides, rotAngle);
 
@@ -1954,7 +1980,8 @@ function draw() {
   for (const p of projs) {
     ctx.save();
     if (p.alpha) ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = finalDead ? getRainbow(p.x * 0.4 + p.y * 0.4 + p.age * 180) : C[p.col];
+    const colVal = C[p.col] || p.col;
+    ctx.fillStyle = finalDead ? getRainbow(p.x * 0.4 + p.y * 0.4 + p.age * 180) : colVal;
     poly(p.x, p.y, p.r, p.sides || 0, p.spin ? p.age * p.spin : p.rot || 0);
     ctx.restore();
   }
@@ -1967,14 +1994,14 @@ function draw() {
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       poly(b.x, b.y, currentR, s, 0);
       ctx.globalAlpha = .5;
-      ctx.strokeStyle = finalDead ? getRainbow(b.x + b.y) : C[blastCol];
+      ctx.strokeStyle = finalDead ? getRainbow(b.x + b.y) : (C[blastCol] || blastCol);
       ctx.lineWidth = 2;
       polyPath(b.x, b.y, b.r, s, 0);
       ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
       ctx.globalAlpha = Math.max(0, 1 - (b.t - b.fuse) / .25) * .6;
-      ctx.fillStyle = finalDead ? getRainbow(b.x + b.y + 60) : C[blastCol];
+      ctx.fillStyle = finalDead ? getRainbow(b.x + b.y + 60) : (C[blastCol] || blastCol);
       poly(b.x, b.y, b.r, s, 0);
       ctx.globalAlpha = 1;
     }
@@ -2068,10 +2095,11 @@ function draw() {
   ctx.fillStyle = C['--eshot']; for (const s of eshots) poly(s.x, s.y, s.r, 0);
   for (const p of parts) {
     ctx.globalAlpha = Math.max(0, p.life * 2.5);
+    const partCol = C[p.col] || p.col;
     if (p.col === 'rainbow') {
       ctx.fillStyle = getRainbow(p.x + p.y + p.life * 100);
     } else {
-      ctx.fillStyle = (finalDead && p.col !== '--flash' && p.col !== '--boss') ? getRainbow(p.x + p.y) : C[p.col];
+      ctx.fillStyle = (finalDead && p.col !== '--flash' && p.col !== '--boss') ? getRainbow(p.x + p.y) : partCol;
     }
     poly(p.x, p.y, 2.5, 0);
   }
