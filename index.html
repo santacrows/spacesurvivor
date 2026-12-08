@@ -958,7 +958,7 @@ function gain(v) { if (finalDead) score += v * CFG.scorePerXp; else pl.xp += v; 
 function onFinalBoss(e) {
   finalDead = true; split = t; otStart = t; pl.xp = 0;
   if (!bestSplit || t < bestSplit) { bestSplit = t; try { localStorage.setItem('ss-split', t); } catch (e) {} }
-  banner = { text: 'FINAL BOSS DEFEATED  ' + fmt(t), t: 6 };
+  banner = { text: 'BOSS DEFEATED'};
 
   for (const ob of activations) {
     burst(ob.x, ob.y, '--flash', 30);
