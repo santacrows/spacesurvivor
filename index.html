@@ -755,7 +755,7 @@ function applyPalette() {
   const base = Math.floor(Math.random() * 360);
   const hs = (off, s, l) => `hsl(${(base + off) % 360}, ${s}%, ${l}%)`;
   C['--player']       = hs(0, 80, 55);
-  C['--player-light'] = hs(0, 80, 65); /* Slightly lighter than player hue for charged obelisks */
+  C['--player-dark'] = hs(0, 80, 45); /* Slightly lighter than player hue for charged obelisks */
   C['--flare']        = hs(0, 80, 68); /* Flare weapon shares player hue with lighter flare glow */
   C['--gem']          = hs(0, 85, 65);
   C['--e1']           = hs(175, 75, 55);
@@ -1540,8 +1540,8 @@ function update(dt) {
           ob.completed = true;
           ob.active = false;
           activationsCompleted++;
-          burst(ob.x, ob.y, '--player-light', 50);
-          blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: ob.ringR * 1.25, dmg: 1200, shape: 'star8', col: '--player-light' });
+          burst(ob.x, ob.y, '--player-dark', 50);
+          blasts.push({ x: ob.x, y: ob.y, t: 0, fuse: 0.05, r: ob.ringR * 1.25, dmg: 1200, shape: 'star8', col: '--player-dark' });
 
           if (activationsCompleted >= 5 && !finalSpawned) {
             finalSpawned = true;
@@ -1939,7 +1939,7 @@ function draw() {
 
     if (ob.completed) {
       /* Charged obelisk uses slightly lighter player hue */
-      ctx.fillStyle = C['--player-light'];
+      ctx.fillStyle = C['--player-dark'];
       poly(drawX, drawY, 60, shapeSides, -Math.PI / 2);
       ctx.fillStyle = '#ffffff';
       poly(drawX, drawY, 16, pl.sides, t);
