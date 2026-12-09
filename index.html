@@ -483,7 +483,7 @@ const WEAPONS = {
       const tg = nearest(); if (!tg) return;
       const a = Math.atan2(tg.y - pl.y, tg.x - pl.x);
       // Reflects more times as level increases
-      const reflections = 3 + w.lv * 2;
+      const reflections = 1 + w.lv * 2;
       shoot(a, 520, 11, wm('ricochet') * (13 + 4.5 * w.lv), reflections, 3.2, '--player', { bounce: true, sides: 'ring', spin: 12 / P.cd });
     } },
   bombs: { name: 'Bombs', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3"/><path d="M19 3h2v2"/></svg>',
