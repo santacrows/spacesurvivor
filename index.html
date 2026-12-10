@@ -906,9 +906,9 @@ function chunkAt(i, j) {
       const ox = i * CHUNK + 100 + r() * (CHUNK - 200);
       const oy = j * CHUNK + 100 + r() * (CHUNK - 200);
       if (!activations.some(o => Math.hypot(o.x - ox, o.y - oy) < 250) && !overlapsObstacle(ox, oy)) {
-        /* Activation ring radius 150 & shape randomly selected from Triangle, Square, Pentagon, Hexagon */
+        /* Activation ring radius random 120-200 & shape randomly selected from Triangle, Square, Pentagon, Hexagon */
         const shape = ACTIVATION_SHAPES[Math.floor(r() * ACTIVATION_SHAPES.length)];
-        activations.push({ x: ox, y: oy, active: false, charge: 0, maxCharge: 20, ringR: 150, completed: false, sides: shape, currentFillAlpha: 0 });
+        activations.push({ x: ox, y: oy, active: false, charge: 0, maxCharge: 20, ringR: Math.round(rnd(120, 200)), completed: false, sides: shape, currentFillAlpha: 0 });
         break;
       }
     }
