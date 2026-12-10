@@ -127,6 +127,114 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card-icon { width: 28px; height: 28px; }
 }
 
+/* End Game Card Formatting */
+.end-build-card {
+  background: var(--bg);
+  border: 1px solid var(--obstacle);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  text-align: left;
+}
+.end-build-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--obstacle);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.end-build-section {
+  margin-bottom: 10px;
+}
+.end-build-section:last-child {
+  margin-bottom: 0;
+}
+.end-build-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.65;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.end-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.end-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--obstacle);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.end-chip svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.end-chip.weapon {
+  border-color: var(--card-w-border, var(--obstacle));
+}
+.end-chip.passive {
+  border-color: var(--card-p-border, var(--obstacle));
+}
+.end-stats-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0 22px;
+  text-align: left;
+}
+.end-stat-col {
+  background: var(--bg);
+  border: 1px solid var(--obstacle);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.end-stat-col h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.7;
+  border-bottom: 1px solid var(--obstacle);
+  padding-bottom: 6px;
+}
+.end-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 7px 0;
+  font-size: 14px;
+}
+.end-stat-row span {
+  opacity: 0.8;
+}
+.end-stat-row b {
+  font-variant-numeric: tabular-nums;
+}
+.new-badge {
+  font-size: 10px;
+  background: var(--player);
+  color: #ffffff;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 5px;
+  vertical-align: middle;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+@media (max-width: 560px) {
+  .end-stats-cols { grid-template-columns: 1fr; gap: 10px; }
+}
+
 /* Shape Gallery Showcase Grid */
 .gallery-grid {
   display: grid;
@@ -231,9 +339,9 @@ const ENEMIES = {
   boss:    { sides: 'star', r: 44, hp: 1200, spd: 45,  dmg: 25, xp: 40, col: '--b1', from: 1e9, w: 0,  spin: .4, boss: 1 },
   bossB:   { sides: 'star', r: 38, hp: 1000, spd: 60,  dmg: 22, xp: 40, col: '--b2', from: 1e9, w: 0,  spin: .4, boss: 1, move: 'dash' },
   bossC:   { sides: 'star', r: 40, hp: 1100, spd: 40,  dmg: 20, xp: 40, col: '--b3', from: 1e9, w: 0,  spin: .4, boss: 1, move: 'range' },
-  finalboss:  { sides: 'star', r: 70, hp: 3500, spd: 50, dmg: 35, xp: 100, col: '--boss', from: 1e9, w: 0, spin: .3, boss: 1, final: 1, move: 'volley' },
-  finalbossB: { sides: 'star8', r: 65, hp: 4000, spd: 65, dmg: 30, xp: 100, col: '--boss', from: 1e9, w: 0, spin: .6, boss: 1, final: 1, move: 'finalSpiral' },
-  finalbossC: { sides: 'astroid', r: 75, hp: 4500, spd: 40, dmg: 40, xp: 100, col: '--boss', from: 1e9, w: 0, spin: -.2, boss: 1, final: 1, move: 'finalNova' }
+  finalboss:  { sides: 'star', r: 70, hp: 3500, spd: 50, dmg: 35, xp: 100, col: '--boss', from: 1e9, w: 0,  spin: .3, boss: 1, final: 1, move: 'volley' },
+  finalbossB: { sides: 'star8', r: 65, hp: 4000, spd: 65, dmg: 30, xp: 100, col: '--boss', from: 1e9, w: 0,  spin: .6, boss: 1, final: 1, move: 'finalSpiral' },
+  finalbossC: { sides: 'astroid', r: 75, hp: 4500, spd: 40, dmg: 40, xp: 100, col: '--boss', from: 1e9, w: 0,  spin: -.2, boss: 1, final: 1, move: 'finalNova' }
 };
 const BOSSES = [['boss', 0], ['bossB', 360], ['bossC', 540]];
 const bossPick = () => { const pool = BOSSES.filter(b => t >= b[1]); return pool[bossN++ % pool.length][0]; };
@@ -689,10 +797,11 @@ const WEAPONS = {
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(1.8, 4.2 - 0.35 * w.lv) * P.cd;
-      // Always shoots in direction of nearest activation ring
+      // Only shoots in direction of nearest uncharged (not completed) activation ring
       let targetA = pl.face;
       let nearestAct = null, minDist = Infinity;
       for (const ob of activations) {
+        if (ob.completed) continue;
         const d = Math.hypot(ob.x - pl.x, ob.y - pl.y);
         if (d < minDist) { minDist = d; nearestAct = ob; }
       }
@@ -798,7 +907,14 @@ let pl, P, enemies = [], projs = [], gems = [], parts = [], rings = [], orbs = [
 let keysHeld = 0, activationsCompleted = 0, keyDrops = [], activations = [];
 let respawnTimer = 0;
 let stageType = 0;
+let autopilot = false;
 const grid = new Map(), K = {};
+
+try {
+  best = parseFloat(localStorage.getItem('ss-best')) || 0;
+  hiScore = parseFloat(localStorage.getItem('ss-hiscore')) || 0;
+  bestSplit = parseFloat(localStorage.getItem('ss-split')) || 0;
+} catch (e) {}
 
 /* ============ SPATIAL GRID ============ */
 const gk = (x, y) => ((x & 0xffff) << 16) | (y & 0xffff);
@@ -1079,6 +1195,10 @@ function pick(k, type) {
 function offer() {
   opts = choices();
   if (!opts.length) { pl.hp = P.maxHp; state = 'play'; return; }
+  if (autopilot) {
+    choose(0);
+    return;
+  }
   ov.classList.remove('title-mode');
   show('<h2>Level ' + pl.level + '</h2><div class="cards">' + opts.map((o, i) => {
     const l = pl.lv[o.k] || 0;
@@ -1136,21 +1256,56 @@ function end() {
   state = 'over';
   ov.classList.remove('title-mode');
   const newTime = t > best, newScore = score > hiScore;
+  const newSplit = split !== null && (!bestSplit || split <= bestSplit);
   if (newTime) { best = t; try { localStorage.setItem('ss-best', best); } catch (e) {} }
   if (newScore) { hiScore = score; try { localStorage.setItem('ss-hiscore', hiScore); } catch (e) {} }
-  const row = (a, b) => '<div style="display:flex;justify-content:space-between;gap:24px"><span>' + a + '</span><b>' + b + '</b></div>';
-  const build = Object.entries(pl.ws).map(([k, w]) => WEAPONS[k].name + ' ' + w.lv).join(', ');
-  const passives = Object.keys(PASSIVES).filter(k => pl.lv[k]).map(k => PASSIVES[k].name + ' ' + pl.lv[k]).join(', ');
-  show('<h2>' + (finalDead ? 'Overrun in overtime' : 'You were overrun') + '</h2>' +
-    '<div style="text-align:left;line-height:1.7;min-width:260px">' +
-    row('Time survived', fmt(t) + (newTime ? ' (new best!)' : '')) +
-    row('Best time', fmt(best)) +
-    row('Level', pl.level) +
-    row('Final boss split', split !== null ? fmt(split) : 'not defeated') +
-    (bestSplit ? row('Best split', fmt(bestSplit)) : '') +
-    (finalDead ? row('Overtime survived', fmt(t - otStart)) + row('Score', Math.round(score) + (newScore ? ' (new high score!)' : '')) : '') +
-    row('High score', Math.round(hiScore)) +
-    '<div style="margin-top:8px;font-size:.85em;opacity:.8">Weapons: ' + (build || 'none') + '<br>Passives: ' + (passives || 'none') + '</div></div>' +
+
+  const weaponChips = Object.entries(pl.ws).map(([k, w]) =>
+    `<div class="end-chip weapon">${WEAPONS[k].sym}<span>${WEAPONS[k].name} Lv ${w.lv}</span></div>`
+  ).join('');
+  const passiveChips = Object.keys(PASSIVES).filter(k => pl.lv[k]).map(k =>
+    `<div class="end-chip passive">${PASSIVES[k].sym}<span>${PASSIVES[k].name} Lv ${pl.lv[k]}</span></div>`
+  ).join('');
+
+  const statRow = (label, val, badge = false) =>
+    `<div class="end-stat-row"><span>${label}</span><b>${val}${badge ? '<span class="new-badge">New</span>' : ''}</b></div>`;
+
+  const buildWindow = `
+    <div class="end-build-card">
+      <div class="end-build-header">
+        <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;opacity:0.7;font-weight:700;">Loadout &amp; Rank</span>
+        <b style="font-size:16px;color:var(--gem);">Level ${pl.level}</b>
+      </div>
+      <div class="end-build-section">
+        <div class="end-build-label">Weapons (${Object.keys(pl.ws).length}/5)</div>
+        <div class="end-chips">${weaponChips || '<span style="opacity:0.5;font-size:13px;">None</span>'}</div>
+      </div>
+      <div class="end-build-section">
+        <div class="end-build-label">Passives</div>
+        <div class="end-chips">${passiveChips || '<span style="opacity:0.5;font-size:13px;">None</span>'}</div>
+      </div>
+    </div>`;
+
+  const thisRoundCol = `
+    <div class="end-stat-col">
+      <h3>This Round</h3>
+      ${statRow('Time', fmt(t), newTime)}
+      ${statRow('Boss Split', split !== null ? fmt(split) : '—', newSplit)}
+      ${statRow('Score', Math.round(score), newScore)}
+      ${finalDead ? statRow('Overtime', fmt(t - otStart)) : ''}
+    </div>`;
+
+  const personalBestCol = `
+    <div class="end-stat-col">
+      <h3>Personal Bests</h3>
+      ${statRow('Best Time', fmt(best))}
+      ${statRow('Best Split', bestSplit ? fmt(bestSplit) : '—')}
+      ${statRow('High Score', Math.round(hiScore))}
+    </div>`;
+
+  show(`<h2>${finalDead ? 'Overrun in Overtime' : 'You Were Overrun'}</h2>` +
+    buildWindow +
+    `<div class="end-stats-cols">${thisRoundCol}${personalBestCol}</div>` +
     '<button class="go" data-act="restart">Restart</button>');
 }
 
@@ -1206,6 +1361,152 @@ function start() {
   hide(); state = 'play';
 }
 
+/* ============ AUTOPILOT AI ============ */
+function computeAutopilot(pr) {
+  let vx = 0, vy = 0;
+
+  // Priority 1: Dodge nearby enemies, enemy projectiles, and telegraphed blasts
+  let dangerX = 0, dangerY = 0;
+  query(pl.x, pl.y, 200, e => {
+    if (e.ally) return;
+    const dx = pl.x - e.x, dy = pl.y - e.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const safeDist = e.r + pr + (e.type.boss ? 95 : 55);
+    if (dist < safeDist) {
+      const weight = Math.pow((safeDist - dist) / safeDist, 1.5) * (e.type.boss ? 8 : 5);
+      dangerX += (dx / dist) * weight;
+      dangerY += (dy / dist) * weight;
+    }
+  });
+
+  for (const s of eshots) {
+    const dx = pl.x - s.x, dy = pl.y - s.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if (dist < 140) {
+      // Lateral dodge perpendicular to projectile velocity + radial push
+      const sp = Math.hypot(s.vx, s.vy) || 1;
+      const ux = s.vx / sp, uy = s.vy / sp;
+      const cross = ux * dy - uy * dx;
+      const perpSign = cross >= 0 ? 1 : -1;
+      const w = ((140 - dist) / 140) * 6.5;
+      dangerX += (-uy * perpSign * 0.8 + (dx / dist) * 0.5) * w;
+      dangerY += (ux * perpSign * 0.8 + (dy / dist) * 0.5) * w;
+    }
+  }
+
+  for (const b of blasts) {
+    if (b.col === '--boss' && b.t < b.fuse) {
+      const dx = pl.x - b.x, dy = pl.y - b.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      if (dist < b.r + pr + 30) {
+        dangerX += (dx / dist) * 7;
+        dangerY += (dy / dist) * 7;
+      }
+    }
+  }
+
+  // Slight obstacle repulsion so autopilot navigates smoothly around walls
+  const ci = Math.floor(pl.x / CHUNK), cj = Math.floor(pl.y / CHUNK);
+  for (let di = -1; di <= 1; di++) {
+    for (let dj = -1; dj <= 1; dj++) {
+      for (const b of chunkAt(ci + di, cj + dj)) {
+        if (b.type === 'circle') {
+          const dx = pl.x - b.x, dy = pl.y - b.y, d = Math.hypot(dx, dy) || 1;
+          const pad = b.r + pr + 26;
+          if (d < pad) {
+            const w = ((pad - d) / pad) * 2.2;
+            dangerX += (dx / d) * w;
+            dangerY += (dy / d) * w;
+          }
+        } else {
+          const cx = Math.max(b.x, Math.min(pl.x, b.x + b.w));
+          const cy = Math.max(b.y, Math.min(pl.y, b.y + b.h));
+          const dx = pl.x - cx, dy = pl.y - cy, d = Math.hypot(dx, dy) || 1;
+          const pad = pr + 26;
+          if (d < pad) {
+            const w = ((pad - d) / pad) * 2.2;
+            dangerX += (dx / d) * w;
+            dangerY += (dy / d) * w;
+          }
+        }
+      }
+    }
+  }
+
+  const dangerMag = Math.hypot(dangerX, dangerY);
+
+  // Priority 2: Collect nearby gems & key drops
+  let goalX = 0, goalY = 0;
+  let bestPickup = null, bestPickupDist = 420;
+  for (const k of keyDrops) {
+    const d = Math.hypot(k.x - pl.x, k.y - pl.y);
+    if (d < 800) { bestPickup = k; bestPickupDist = d * 0.25; }
+  }
+  if (!bestPickup) {
+    for (const g of gems) {
+      const d = Math.hypot(g.x - pl.x, g.y - pl.y);
+      if (d < bestPickupDist) {
+        bestPickupDist = d;
+        bestPickup = g;
+      }
+    }
+  }
+
+  // Priority 3: Move towards uncharged activations
+  let targetOb = null, minObDist = Infinity;
+  for (const ob of activations) {
+    if (ob.completed) continue;
+    const d = Math.hypot(ob.x - pl.x, ob.y - pl.y);
+    if (ob.active) {
+      targetOb = ob;
+      minObDist = d;
+      break;
+    }
+    if (d < minObDist) {
+      minObDist = d;
+      targetOb = ob;
+    }
+  }
+
+  // If actively charging an obelisk, stay inside its ring unless dodging immediate lethal threat
+  if (targetOb && targetOb.active) {
+    const dx = targetOb.x - pl.x, dy = targetOb.y - pl.y, d = Math.hypot(dx, dy) || 1;
+    if (d > targetOb.ringR * 0.72) {
+      goalX += (dx / d) * 1.4;
+      goalY += (dy / d) * 1.4;
+    } else if (bestPickup && bestPickupDist < targetOb.ringR * 0.7) {
+      const gx = bestPickup.x - pl.x, gy = bestPickup.y - pl.y, gd = Math.hypot(gx, gy) || 1;
+      goalX += (gx / gd) * 0.9;
+      goalY += (gy / gd) * 0.9;
+    }
+  } else {
+    if (bestPickup) {
+      const gx = bestPickup.x - pl.x, gy = bestPickup.y - pl.y, gd = Math.hypot(gx, gy) || 1;
+      goalX += (gx / gd) * 1.1;
+      goalY += (gy / gd) * 1.1;
+    }
+    if (targetOb) {
+      const ox = targetOb.x - pl.x, oy = targetOb.y - pl.y, od = Math.hypot(ox, oy) || 1;
+      const obWeight = bestPickup ? 0.45 : 1.0;
+      goalX += (ox / od) * obWeight;
+      goalY += (oy / od) * obWeight;
+    }
+  }
+
+  // Combine priorities: dodging dominates whenever danger is present
+  vx = dangerX + goalX;
+  vy = dangerY + goalY;
+
+  if (dangerMag < 0.05 && Math.hypot(goalX, goalY) < 0.05) {
+    // Gentle orbit patrol when completely clear
+    vx = Math.cos(t * 0.8);
+    vy = Math.sin(t * 0.8);
+  }
+
+  const m = Math.hypot(vx, vy);
+  return m > 0.01 ? [vx / m, vy / m] : [0, 0];
+}
+
 /* ============ UPDATE ============ */
 function update(dt) {
   t += dt;
@@ -1217,6 +1518,10 @@ function update(dt) {
   if (stick) {
     dx += (stick.x - W / 2);
     dy += (stick.y - H / 2);
+  }
+
+  if (autopilot && Math.hypot(dx, dy) < 0.1) {
+    [dx, dy] = computeAutopilot(pr);
   }
 
   const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
@@ -2195,15 +2500,24 @@ function draw() {
   ctx.fillText('TIME  ' + fmt(t) + (split !== null ? '  (split ' + fmt(split) + ')' : ''), 12, 56);
   ctx.fillText('ACTIVATIONS: ' + activationsCompleted + '/5', 12, 76);
 
+  let nextHudY = 96;
   if (keysHeld > 0) {
     ctx.fillStyle = '#ffffff';
     for (let k = 0; k < keysHeld; k++) {
-      poly(20 + k * 20, 104, 7, pl.sides, t * 2);
+      poly(20 + k * 20, nextHudY + 8, 7, pl.sides, t * 2);
     }
+    nextHudY += 22;
   }
 
+  ctx.fillStyle = C['--fg'];
   if (finalDead) {
-    ctx.fillText('SCORE ' + Math.round(score), 12, keysHeld > 0 ? 124 : 104);
+    ctx.fillText('SCORE ' + Math.round(score), 12, nextHudY);
+    nextHudY += 20;
+  }
+
+  if (autopilot) {
+    ctx.fillStyle = C['--gem'];
+    ctx.fillText('[DEV: AUTOPILOT]', 12, nextHudY);
   }
 
   ctx.textAlign = 'right';
@@ -2225,6 +2539,11 @@ function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth
 addEventListener('resize', resize);
 addEventListener('keydown', e => {
   K[e.code] = 1;
+  if (e.code === 'NumpadMultiply') {
+    autopilot = !autopilot;
+    if (autopilot && state === 'levelup') choose(0);
+    return;
+  }
   if (state === 'levelup') {
     const m = e.code.match(/^(?:Digit|Numpad)([1-3])$/) || (e.key >= '1' && e.key <= '3' ? [null, e.key] : null);
     if (m) choose(+m[1] - 1);
