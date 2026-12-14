@@ -765,10 +765,12 @@ const WEAPONS = {
     tick(w, dt) {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(0.7, 1.8 - 0.15 * w.lv) * P.cd;
+      const tg = nearest();
+      const baseA = tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face;
       const pellets = 5 + w.lv * 2;
       const spread = 0.6;
       for (let i = 0; i < pellets; i++) {
-        const a = pl.face + (i - (pellets - 1) / 2) * (spread / pellets) + rnd(-0.05, 0.05);
+        const a = baseA + (i - (pellets - 1) / 2) * (spread / pellets) + rnd(-0.05, 0.05);
         shoot(a, 600 + rnd(-50, 50), 4, wm('shotgun') * (8 + 2 * w.lv), 1, 0.45, '--player', { sides: 'diamond', rot: a });
       }
     } },
