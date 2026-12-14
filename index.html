@@ -564,7 +564,7 @@ const WEAPONS = {
       if ((w.t -= dt) > 0) return;
       w.t = Math.max(.9, 2.2 - .2 * w.lv) * P.cd;
       const n = 5 + w.lv; w.rot = (w.rot || 0) + .3;
-      for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 9, wm('shards') * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'astroid', rot: w.rot + i * TAU / n, shatter: true, shardDmg: wm('shards') * (4 + 1.2 * w.lv) });
+      for (let i = 0; i < n; i++) shoot(w.rot + i * TAU / n, 260, 9, wm('shards') * (9 + 2.5 * w.lv), 1, .8 + .05 * w.lv, '--player', { sides: 'star6', rot: w.rot + i * TAU / n, shatter: true, shardDmg: wm('shards') * (4 + 1.2 * w.lv) });
     } },
   needles: { name: 'Needle Storm', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>',
     tick(w, dt) {
@@ -610,7 +610,7 @@ const WEAPONS = {
       const near = enemies.filter(e => !e.dead && Math.hypot(e.x - pl.x, e.y - pl.y) < 360), n = 1 + (w.lv >= 3) + (w.lv >= 5);
       for (let i = 0; i < n; i++) {
         const e = near[Math.random() * near.length | 0];
-        blasts.push({ x: e ? e.x : pl.x + rnd(-120, 120), y: e ? e.y : pl.y + rnd(-120, 120), t: 0, fuse: .7, r: (42 + 7 * w.lv) * CFG.attack.size, dmg: wm('bombs') * (22 + 7 * w.lv), shape: 0 });
+        blasts.push({ x: e ? e.x : pl.x + rnd(-120, 120), y: e ? e.y : pl.y + rnd(-120, 120), t: 0, fuse: .7, r: (42 + 7 * w.lv) * CFG.attack.size, dmg: wm('bombs') * (22 + 7 * w.lv), shape: 'gear' });
       }
     } },
   bolt: { name: 'Bolt', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l-7.5 2.5 5 5L20 4z"/><path d="M5 19L15 9"/><path d="M4 15v5h5"/><path d="M3 11l4-4M13 21l4-4"/></svg>',
@@ -749,7 +749,7 @@ const WEAPONS = {
       const impactR = (65 + 14 * w.lv) * CFG.attack.size;
       const shockR = impactR * 2.2;
       const fuseTime = 1.2;
-      blasts.push({ x: target.x, y: target.y, t: 0, fuse: fuseTime, r: impactR, dmg: wm('comet') * (30 + 10 * w.lv), shape: 'urchin', kb: 400 });
+      blasts.push({ x: target.x, y: target.y, t: 0, fuse: fuseTime, r: impactR, dmg: wm('comet') * (30 + 10 * w.lv), shape: 0, kb: 400 });
       rings.push({ x: target.x, y: target.y, r: impactR, max: shockR, dmg: wm('comet') * (15 + 5 * w.lv), delay: fuseTime, hit: new Set() });
     } },
   snowball: { name: 'Snowball', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v20M2 12h20"/></svg>',
@@ -1679,7 +1679,7 @@ function update(dt) {
     }
     if (triggered) {
       burst(m.x, m.y, '--player', 8);
-      blasts.push({ x: m.x, y: m.y, t: 0, fuse: 0.1, r: m.r, dmg: m.dmg, shape: 'gear' });
+      blasts.push({ x: m.x, y: m.y, t: 0, fuse: 0.1, r: m.r, dmg: m.dmg, shape: 'star8' });
       minesArr.splice(i, 1);
     }
   }
@@ -2350,7 +2350,7 @@ function draw() {
   ctx.globalAlpha = 1; ctx.lineWidth = 3;
 
   ctx.fillStyle = finalDead ? getRainbow(160) : C['--player'];
-  for (const m of minesArr) poly(m.x, m.y, 8, 'gear', t * 3);
+  for (const m of minesArr) poly(m.x, m.y, 8, 'star8', t * 3);
 
   for (const o of orbs) {
     ctx.fillStyle = finalDead ? getRainbow(Math.atan2(o.y - pl.y, o.x - pl.x) * 180 / Math.PI + 90) : C['--player'];
