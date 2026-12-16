@@ -768,10 +768,10 @@ const WEAPONS = {
       const tg = nearest();
       const baseA = tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.face;
       const pellets = 5 + w.lv * 2;
-      const spread = 0.6;
+      const spread = 0.7;
       for (let i = 0; i < pellets; i++) {
         const a = baseA + (i - (pellets - 1) / 2) * (spread / pellets) + rnd(-0.05, 0.05);
-        shoot(a, 600 + rnd(-50, 50), 4, wm('shotgun') * (8 + 2 * w.lv), 1, 0.45, '--player', { sides: 0, rot: a });
+        shoot(a, 600 + rnd(-50, 50), 2.5, wm('shotgun') * (4 + 2 * w.lv), 1, 0.45, '--player', { sides: 0, rot: a });
       }
     } },
   chainsaw: { name: 'Chainsaw', max: 7, sym: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="8" rx="1.5"/><path d="M4.5 9V6h4.5v3"/><path d="M10 10.5h9a2.5 2.5 0 0 1 0 5h-9"/><path d="M12 10.5V9M15 10.5V9M18 10.5V9M21.5 13H23M12 15.5V17M15 15.5V17M18 15.5V17"/></svg>',
